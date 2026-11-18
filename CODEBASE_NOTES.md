@@ -20787,6 +20787,48 @@ a session opened in printit or mat-106. Claude Code may ask, the first
 time, to approve an import from outside the project; the maps still say
 where the rules are if it does not load.
 
+## The name guard (2026-11-17)
+
+A commit is public the moment it is pushed, and a house rule saying
+"never commit them" is not enforcement (principle 3). So real names
+are refused by tooling, not by memory.
+
+**The allowlist.** Ordinary words a student happens to share (a month,
+an algorithm's name, nicknames) and the word problems' list of common
+first names are cleared by him case by case into
+`~/CheckItPrintIt/name-guard.toml`, which stays out of every repo
+because which words they are is itself about students. Demo's rosters
+are invented and listed there as such.
+
+**The guard** (DESIGN 20, `nameguard.py`, `githooks/`): pre-commit,
+commit-msg, pre-merge-commit (a merge does not run pre-commit) and
+pre-push, which reads every commit being pushed. Real is every roster,
+seating chart and vault under the home except invented courses; matched
+as whole words, names as written or in capitals, ids and addresses
+always. It fails closed. The agent's shell hook now also refuses
+`--no-verify`, `commit -n` and any mention of `core.hooksPath`, on Bash
+and PowerShell.
+
+Found while building it, each by running it on the real home:
+
+* **A seat is a `Seat`**, not a string; the first version read no
+  seating chart at all, and a chart's typed names need not be on the
+  roster.
+* **`Vault.real_values()` includes address domains** -- right for
+  checking a masked twin, wrong here: `edu` became a name, 154 hits. The
+  guard reads a vault person by person.
+* **`git log -p` does not show what a merge brings in**, so the audit
+  (`--all`) reads every file version, not every diff.
+* **A mirror clone's folder ends in `.git`**, which no allowlist pattern
+  matched: 33,796 false hits until `repo_name` dropped it.
+* Run from `Projects/`, `python -m` imports the `checkit` *folder* as a
+  package. The hooks run with `-I`.
+
+Tests: 24 in `test_nameguard.py`, every person invented, the last one a
+real `git commit` refused by the real hook. Sixteen deliberate breaks,
+each noticed. The shell hook: 18 commands as Bash and as PowerShell, all
+as expected.
+
 ## printit's map, as it stood before 2026-11-17
 
 `checkit-printit/CLAUDE.md` was 2,171 lines and loaded into every printit

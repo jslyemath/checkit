@@ -102,6 +102,9 @@ Each is his call, and each was parked for a reason (DESIGN 13.8).
 
 Newest first. Older work is in the notes; search them by date.
 
+- **2026-11-17** -- git hooks in all three repos refuse a commit or push
+  that adds a real student's name, id or address. Notes, "The name
+  guard".
 - **2026-11-17** -- the documents reorganised: house rules in one shared
   file, this roadmap, printit's map cut from 2,191 lines to a map, the
   design document moved into the repo it describes. Notes, "The documents,
