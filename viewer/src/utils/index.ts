@@ -115,8 +115,10 @@ const precomputedOrThrow = ():Precomputed => {
             "This bank has no precomputed exercise formats, so the instructor " +
             "views cannot be rendered. Browsers have removed XSLT, which the " +
             "viewer previously used to build HTML, LaTeX and PreTeXt in the " +
-            "page. Regenerate the bank with a current CheckIt and republish it:" +
-            "\n\n    python -m checkit generate -r --remote <the site's URL>\n"
+            "page. Rebuild the bank with a current CheckIt and republish it:" +
+            // Not `-r`: that re-rolls every version. A plain `generate`
+            // keeps the seeds and writes the precomputed formats.
+            "\n\n    python -m checkit generate --remote <the site's URL>\n"
         )
     }
     return b.precomputed
