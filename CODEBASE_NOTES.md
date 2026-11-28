@@ -21006,9 +21006,11 @@ Picked up after the emailing and names work.
 holding `bank.xml`, `assets/`, `outcomes/` and the helpers. `TeX
 Outputs` and `PDF Outputs` hold real names and were never copied. The
 copy was served on 8774 and he browsed it. Of the 50 public versions, 25
-are correct and 22 have figures, and all 14 kinds appear. His three
-questions from 11-18 were not taken up; he asked to publish as it
-stands.
+are correct and 22 have figures, and all 14 kinds appear. **His three
+questions from 11-18 are decided: nothing changes.** The skill
+statement, the mix of kinds, and the irrelevant-number answer as a
+mixed number all stay as they are for this semester (his words, after
+publishing).
 
 **Alt text, which he could not check himself.** All 22 figure versions
 among the 50 carry `alt`, from the generator's `figure_desc`. Each says
@@ -21432,6 +21434,1006 @@ things the bug did not show there.
   evenly. One drag landed at page (227, 63) when (270, 86) was meant.
   The mapping came from where the events actually arrived, logged by a
   capture listener, not from the screenshot.
+
+## The Print job tab, redesigned (2026-11-21 onward)
+
+DESIGN 23 holds every decision. This section is how it went.
+
+**How it was decided.** He found the tab ugly and cobbled together, and
+asked for fewer words, more iconography, and friendly variant names.
+- An options page offered three layouts with sub-options. He picked
+  settings beside a live view of the job, ticks in the table, slug
+  tiles, Build saving first, and a names file for variants.
+- Five rounds of a clickable prototype followed, on Demo's invented
+  class:
+  https://claude.ai/artifact/PNb6psYVL2SgiFCBkdKmq2
+- Things he overturned along the way:
+  - the mini paper ("cute, doesn't work");
+  - tabs for the mode;
+  - symbols in variant names;
+  - dot separators ("Claude-coded");
+  - the "chose for another day" warnings;
+  - a pill-shaped date.
+- His sharpest structural point: "Manual" is just the absence of an
+  import. That turned a mode toggle into one dropdown, None or a date.
+- **The cohesion choices were defended with sources, not just applied**,
+  after he asked for exactly that:
+  - the settings panel on the right (Material, Apple's inspector);
+  - commit actions bottom-right (Microsoft);
+  - never colour alone (WCAG 1.4.1);
+  - never disable Build (Smashing, Roselli);
+  - the split button (NN/g, Fluent).
+
+**Mistakes in the prototype, caught by operating it:**
+- "2 get nothing" counted students who were still getting Add for
+  everyone. It was a prototype bug, not his sheet.
+- My guessed variant names were wrong for three skills. D2, W7 and W4/W5
+  are stages of the semester ("repeating" means *allowed*), so the
+  names now say "only" and "too".
+- In v4, Build sat 363px below the window: the tall panel stretched
+  the page. A grid row of `minmax(0, 1fr)` fixed it.
+- In v5 the override popover did not open in the column layout. He
+  found it.
+
+### Step 1: friendly variant names (2026-11-27)
+
+- **Where the names live.** The codes (`listing_only`) are stamped into
+  every generated version's `__variant__`, and re-stamping means `-r`,
+  which is out mid-term. So the names live in `printit/variants.toml`
+  in the bank: hand-written TOML, never regenerated, never published.
+- **The code.** `bank.py` gains `variant_name`, `variant_names`,
+  `variant_name_problems` and `tidy_variant`.
+  - A code with no entry is tidied, never shown raw.
+  - A malformed file, or a name that is not text, is refused with a
+    sentence.
+  - An entry matching no real variant is listed as a problem, because
+    a misspelt code would otherwise fall back silently.
+- **Reaching the page.** `api_print` sends `variantNames` and
+  `variantProblems`. The current tab's dropdowns already show the
+  names, with the code on hover.
+- **Checked:**
+  - 14 tests on a private copy of the fixture bank (the session bank is
+    shared);
+  - 5 break-checks, all caught;
+  - against mat-106's real bank, no problems, and all nine skills with
+    variants named.
+- **Changes outside printit:** `mat-106-checkit/printit/variants.toml`
+  is new, with the names he agreed. It is uncommitted.
+
+### Steps 2 and 3: the job model and the build (2026-11-27)
+
+The spec is DESIGN 23, "The job model, as built". What follows is how it
+went.
+
+- **Why the two steps landed together.** The plan had the model first
+  and the build second. Doing that would have left a working tree where
+  the app wrote `import_from = ""` and the build did not know the key:
+  every student's choices would have been read, and the wrong papers
+  printed. This is a live course and sessions here get interrupted, so
+  no step was left between them.
+- **One rule for every paper.** `roster.paper_skills` makes a student's
+  paper and a spare's:
+  1. own skills;
+  2. else the no-choice default;
+  3. then Add for everyone, less exclusions.
+
+  `choices_for` runs first and decides whose answers count. For a date,
+  an answer for another day counts as no answer (his ruling); an answer
+  with no date recorded still counts.
+- **The old tab still works** until step 6.
+  - `legacy_view` sends it `mode`, `simply_print` and `extras`.
+  - `save_draft` upgrades what it sends back by the same rule as an old
+    file (`upgrade`).
+  - **One gap was found by the existing tests, not by reasoning.** With
+    no date, "same" and "chose" are both an import of nothing, so
+    picking "same" before setting a date flipped back to "chose". The
+    old tab's last mode is now kept as `mode` in the draft (`tab_mode`),
+    read only by `legacy_view`, and the reuse path sets it the same way.
+    It goes in step 6.
+- **`version_count`, not `versions`.** `[versions]` already held the
+  per-student moves, so DESIGN 23 item 5's name would have collided.
+- **Index insertion caught in passing.** A first draft of the transitional
+  `mode` line used `lines[6:6]`, which the house rules forbid. It was
+  rewritten as an append in place.
+- **Checked:**
+  - **The whole suite passes** after rewriting `test_printjob.py` for
+    the new shape, and adding `test_job_model_build.py`: 25 build tests
+    on an invented class of four.
+  - **20 break-checks, all caught.** The first pass reported 11 "anchor
+    missing". That was the CRLF trap again: the sources are `\r\n` and
+    the multi-line anchors were written with `\n`. One break was itself
+    wrong: `set() or set(x)` is still `set(x)`.
+  - **Against the committed code.** A `HEAD` worktree and the working
+    tree each built the same invented runs with seed 7:
+    - an old "same" run with three extras;
+    - an old "chose" run with mixed answer dates, an override and a
+      move;
+    - an old "same" draft with one extras entry, through the app's path;
+    - an old "chose" draft, through the app's path.
+
+    The first three are identical: papers, versions, seeds and spares.
+    The fourth differs only for the student whose answer was for the
+    week before, who now gets the no-choice default. That is the ruling
+    working, and the only difference expected.
+  - **The real draft's shape, as counts only.** MAT 106's `job.toml`
+    is `mode = "chose"` with a date set and no extras, so it upgrades
+    to an import of its own date.
+- **Not done yet:** responses stored per date (step 4). Until then an
+  import reads the roster's `skills` / `chose_for`, filtered to the date.
+
+### Step 4: responses per date (2026-11-27)
+
+The spec is DESIGN 23, "Responses per date, as built".
+
+- **What changed.**
+  - A pull stores every response in a new `response` table in
+    `record.db`, one row per student and confirmed date. It is a mirror
+    of the form, replaced whole each time.
+  - A pull no longer writes `roster.toml`.
+  - A build importing a date reads that date's answers from the record,
+    then from the roster's older ones (`responses.answers_on`).
+- **Decisions made along the way**, each recorded in DESIGN:
+  - **Mirror, not accumulate.** An answer deleted from the form must not
+    linger and print. The cost is that a swapped form loses its older
+    dates. A form returning nothing over stored answers is refused,
+    with `--force` to go ahead.
+  - **The year** is the one nearest the response's timestamp, since the
+    form says only "9/25".
+  - **Latest per student and date**, across addresses. It had been per
+    address, so a student answering from two addresses counted twice.
+  - **The trouble refusal is gone from the pull.** Under a mirror of
+    every date, one bad response from September would block every pull
+    for the rest of term. An option naming no skill is stored on the
+    row instead, and the build refuses that student, by name, unless
+    they have an override.
+  - **An undated roster answer now counts for no date.** Step 3 counted
+    it for any date. That was the 10/16 failure again, and MAT 106's
+    roster has one such answer.
+  - **`record.py`'s "never an input to a build"** gets its one stated
+    exception: the response table is an input, like the roster.
+- **The old tab, until step 6.** The table shows the answers for the
+  import date, else the run's date, else the assessment date. The last
+  one is so that answers just pulled show before the run has a date;
+  `test_pull_for_course`'s view test is what asked for it.
+- **Checked:**
+  - **Tests.** `test_responses.py` and `test_pull_for_course.py` were
+    rewritten for the new behaviour, not patched; four build tests were
+    added. Full check all clear: 1896 printit tests, 220 checkit.
+  - **14 break-checks, all caught.** One anchor first matched twice,
+    because another function in `record.py` opens with the same lines.
+  - **MAT 106's real form, nothing stored** (`write=False`, counts
+    only):
+    - 278 responses on ten dates, 9/18 to 11/20, every one placed;
+    - none unconfirmed, no unknown addresses, no unknown options;
+    - 11/20's 17 answers identical, student by student, to the 17 the
+      last old-style pull wrote into the roster.
+  - **A write to the real record, said plainly.** The probe asked the
+    record for its answer count, and opening it with the new code
+    migrated MAT 106's `record.db`: it added the empty `response` table
+    and set `user_version`. That is the same additive change the app
+    makes on first open, and no answer was stored. It should have been
+    anticipated before the probe ran.
+- **Found in passing, not caused here.**
+  `test_mask_course.py::test_line_endings_survive_the_round_trip` fails
+  intermittently. That was 1 in 30 runs on the working tree and 3 in 40
+  on a clean checkout of HEAD, so it is older than this work. It is
+  flagged as its own task.
+- **Not checked in the browser.** Demo has no form, so its Pull button
+  cannot be operated. MAT 106's tab shows real names. The table's new
+  source is covered by the view test above.
+
+### Step 5: named drafts and Open (2026-11-27)
+
+The spec is DESIGN 23, "Named drafts and Open, as built".
+
+- **What was built.**
+  - `printjob.save_named`, `named_drafts` and `open_named`.
+  - Three endpoints: `/api/print/drafts`, `/api/print/draft/save` and
+    `/api/print/draft/open`.
+  - No tab controls yet: those come with step 6.
+- **One writer of the format.** `save_draft`'s text-building became
+  `_draft_text`, used by both the working draft and a named copy.
+  Likewise `load_draft` became `_load_file`, which reads both. A named
+  draft is the working draft copied after it is saved, so it cannot
+  drift into a second format.
+- **The name is stored inside the file** (`draft_name`). The file's
+  name goes through `runner.safe_name`, which turns `/` into `_`. So
+  `W1/W2` and `W1_W2` would share a file, and replacing one would
+  destroy the other. That case is refused outright, `replace` or not.
+- **Decided, not built: deleting a named draft.** It was not in what
+  he agreed. It is proposed in DESIGN for step 6.
+- **Checked:**
+  - 25 new tests, and 10 break-checks, all caught.
+  - **Against MAT 106, writing nothing:**
+    - Open lists its 13 runs newest first, and no drafts.
+    - Opening each of the 13 through `reuse` works. All of them are in
+      the old shape: 8 come back as "same" and 5 as "chose", each in
+      the mode it was built with. The working draft and the record are
+      untouched, checked by bytes and modified time.
+  - **Full check:** all clear, with 1926 printit tests and 220 checkit
+    tests.
+
+### Step 6: the tab itself (2026-11-27)
+
+The spec is DESIGN 23, "The tab, as built". The work was interrupted
+once, mid-way, by a usage limit. The unfinished pieces were kept in
+`checkit-printit/.step6-wip/`, spliced in when work resumed, and the
+folder removed.
+
+- **What was built.**
+  - **Server:** the bridge to the old tab is gone (`legacy_view`,
+    `tab_mode`), and a request in the old shape is refused. `api_print`
+    sends the draft as it is, plus every date's answers, so Import
+    choices can change on screen. Build and preview save a sent draft
+    first.
+  - **Page:** `index.html`'s Print section and `app.js`'s print
+    section were replaced whole, by a splice script asserting each
+    anchor once. Twelve glyphs were added. `show()` gives Print the
+    window's height and width. The bar's padding now counts only a bar
+    in the view on screen (`measureBar`); before, a bar left showing on
+    one tab padded every tab. `reuseRun` and Open share
+    `openIntoPrint`, and leaving with an unsaved job asks first.
+  - **The page's second copies** of the two rules (`wrappedLetter`,
+    `paperParts`) sit in the pure block. `tests/test_print_tab.py` runs
+    them under node beside `assemble.wrapped` and
+    `roster.paper_skills`.
+- **Found by the tests, not by reading:** the registrar's name on hover
+  had been dropped from the payload (`test_preferred_name`). It is back,
+  as `Roster: <name>` on the printed name.
+- **Found by operating the tab on Demo, which no test could have
+  caught:**
+  - **The editor closed after its first click.** A tile repaints the
+    grid, which takes the clicked button out of the page before the
+    document's "click outside" listener runs, so `contains(e.target)`
+    said the click came from outside. My second click then landed on
+    the panel behind and added W4 for everyone. It is fixed by asking
+    `e.composedPath()`, which is fixed when the event fires. This is
+    very likely the prototype's "popover does not open" as well.
+  - **Every column was 208px wide.** The app sets every table to
+    `table-layout: fixed` for its colgroup-sized tables. The same rule's
+    comment warned that a collapsed table loses `sticky` in Chrome, and
+    my CSS had `collapse`. Now `#p-who` is `auto` and `separate`, with
+    Name, Sec and Ver at `width: 1%`.
+  - **"Spare 1" showed as "S".** `display: flex` on a `<td>` stops it
+    being a table cell.
+  - **"The chart has 1"** on a course with no chart. It now says there
+    is no chart, so every seat is A.
+  - **Demo cannot build at all**: it has had no seating chart since
+    11-11, and the runner says so as a bare `[Errno 2]`. That is older
+    than this work and is in the roadmap.
+- **Operated on Demo, by real clicks:**
+  - FCP for everyone;
+  - the blocker list, and its jump to the date;
+  - the editor: leaving FCP off one paper and setting W2 by hand;
+  - a spare, and the version stepper with its over-the-chart note;
+  - Save as draft, a reload, Reset, then Open with its confirmation;
+  - Build, which failed first without a chart. With a temporary chart
+    it built: 8 students, 3 distinct papers, 3 key pages, 1 spare.
+  - **The typeset job checked against the table**, paper by paper:
+    Alder W2 only; the other seven FCP, alternating B A in seat order;
+    the spare FCP on A; keys FCP A, FCP B and W2. Clean compile, 24
+    pages, no errors in the log.
+  - The wrap through the stepper: one version, all A; two, A B A B.
+- **Demo put back** by a script asserting each path first: the run
+  discarded through `discard_run`, its output and job folders, the
+  draft files, the temporary chart and `job.toml`. Demo has its four
+  files and its two old runs again. Its record has the new empty
+  `response` table, as any record the new code opens does. The bank
+  was untouched.
+- **Checked:** 8 break-checks, all caught. Full check all clear: 1927
+  printit tests, 220 checkit.
+- **Not checked:** Open PDF and Folder, which open windows on his
+  desktop (the same reveal endpoint as before); and the new glyphs at
+  their real size by his eye.
+- **Seen, not done:** the old tab's dead styles (roadmap). Also, during
+  this step `mask.py`, `maskcourse.py` and `vault.py` changed in the
+  working tree. That was the separate masking-fix session he started,
+  working in this folder, not this work.
+
+#### His first look (2026-11-27)
+
+Seven points, all applied; the rulings are in DESIGN 23, "His first
+look". What was worth learning:
+
+- **The no-skills blocker was wrong, and the build agreed with him.**
+  `\preparefornextstudent` on an empty page adds nothing, so such a
+  student never printed anything. The build now skips them as handouts.
+  `test_job_model_build`'s new test failed with the skip removed.
+- **Two of his points were one cause.** The fixed bar was 100px tall
+  where the page kept 68px. It wraps in a narrow window, and its second
+  line covered the table. Measured on the MAT 106 tab by geometry only:
+  heights, positions and ids, no text and no screenshot. Moving the bar
+  into the tab's flow fixed the covering; `nowrap` on Build fixed the
+  wrap.
+- **So were two more.** The table area's 12px top padding was both part
+  of the header's dead space and the strip the rows scrolled through
+  above the sticky headings. Measured after the fix: the heading's top
+  equals the scroller's, and the table ends where the bar begins.
+- **The header's reset button** was the app's grey icon chip
+  (`oklch(0.30)`) beside two `--surface-1` boxes (`oklch(0.255)`).
+- Full check all clear: 1928 printit tests, 220 checkit.
+
+#### His second look (2026-11-27)
+
+Twelve points. Nine are applied, with the rulings in DESIGN 23, "His
+second look". Three wait on his choice from drawn options: how
+"answered / didn't" reads, where Pull goes, and the collapse button's
+symbol and place. Worth keeping:
+
+- **"Set a date did nothing" was a hit-testing problem, not a bug in
+  the handler.** The label had an invisible `<input type=date>`
+  stretched over it, and a click on a date input's text focuses one
+  part of the date. Chrome opens the picker only from its own calendar
+  icon, which was invisible at the far right. The fix is a button
+  calling `showPicker()` on an input lying under it, with
+  `pointer-events: none`. The input sits beside the button, not inside:
+  a button may not contain an input. **Verified through the real
+  picker:** the button opened it under itself, and Enter set the date
+  and the label. Automated clicks on the picker's days do not reach it,
+  because it is a native popup and the click lands on the page beneath.
+  The keyboard does reach it.
+- **"Failed to fetch" on every tab switch was the Demo server, stopped
+  by me two hours earlier under his open page.** Reproduced with the
+  server running: no toast, every request 200. Stopping the server and
+  switching tabs then gave exactly his toast. `fetch` rejecting means
+  nothing answered, so `api()` now raises the same lasting bar as a
+  restart, saying printit has stopped. Checked by stopping Demo under
+  the page: the bar came up on the next tab switch.
+- **The misaligned heading checkbox was the app's `td input` rule**
+  (`width: 100%`, padding), which made every row's box 20px wide while
+  the heading's, in a `<th>`, stayed 13. Their left edges matched, so
+  their centres were 3.5px apart. Measured after: all 15px, one centre.
+- **The slide is one copy for two panels** (`.slide` and `slidePanel`).
+  The box's width runs between 0 and `--slide-w`, while its contents
+  keep `--slide-w` and sit against its left edge, so the panel moves
+  instead of reflowing. The Progress drill-in had to be wrapped in an
+  outer box (`#cellside`) for this. Its fixed position below 900px now
+  belongs to the wrapper. `hidden` comes on at the end, filtered to the
+  box's own `transitionend`: a child's hover fade bubbles one too. A
+  timer covers reduced motion, where no transition runs.
+- **This machine reports "reduce motion"**, so the slide runs instantly
+  here and the app is right to honour that. Measured with the
+  transition forced on: Print 0 to 276px and Progress 0 to 240px, each
+  in about 210ms, eased out. The contents held their width throughout,
+  `hidden` followed the close, and in the wide layout the page gave up
+  and got back exactly 240px with no page scroll. If his Windows has
+  animation effects off, he will not see the slide; that is the next
+  question for him.
+- **The compact counts are decided from the words' layout every time**:
+  the class comes off, the items are measured for wrapping, and it goes
+  back on only if they wrapped. Deciding from the glyphs' layout would
+  flap. Measured: words at 1280 wide, glyphs on one line at 560, with
+  Discard showing.
+- **Pressing an opener a second time** did not close its float because
+  those buttons stop their own click (so that opening is not undone by
+  the page's click-elsewhere rule), and so nothing closed it.
+  `closedOwnFloat` asks first. Operated: Build twice, the chevron twice,
+  and Open then the chevron, which swaps menus rather than closing.
+- Full check all clear: 1928 printit tests, 220 checkit, audit and docs
+  clean.
+
+#### His picks, and what other apps do with a side panel (2026-11-28)
+
+He picked 1B and 2A. The count line is now one fraction, "17 of 38
+answered", with the number amber while anyone is missing (the class
+moved from a "didn't" span to the line). Pull left the group's label,
+where it read as collapsing the group, and is now a 32px button in a row
+with the select. It has the select's height, border and radius, so the
+two read as one control. Checked on Demo with stand-in state set in the
+page (Demo has no form and no import dates), then reloaded: 183px select
+and 32px button on one 32px row, "2 of 8 answered" with `pmiss` set.
+
+He turned down all three drawn collapse options (header icon, edge
+handle, corner tab) and asked what other apps do. Sources, searched
+2026-11-28:
+
+- **A word, not an icon.** In Apple's Pages, the toolbar's Format and
+  Document buttons open the right sidebar, and clicking the open one
+  closes it.
+- **An arrow on the panel or its edge.** SAP Fiori and Guidewire put an
+  arrow button on the side panel itself. Jira's sits at the sidebar's
+  top edge and is often shown only on hover, which its users report as
+  hard to find. Linear also collapses on a click of the sidebar's
+  border.
+- **The divider as the control.** A UX prototype makes the seam itself
+  draggable, with a double-click to collapse.
+- **Arrows in the panel.** Notion opens and closes with `>>` and `<<`,
+  and `Ctrl+\` does the same.
+- **Bottom corner.** The Google Workspace side panel has "Hide side
+  panel" at the bottom right, and "Show side panel" in the same place.
+- **Labels and place.** Workday Canvas says the icon button's tooltip
+  should read Collapse or Expand. A Zotero thread asks that the toggle
+  not move between states, an argument against a control that rides
+  the panel's edge.
+
+New options, drawn for him: P1 a named button, P2 an arrow on the seam,
+P3 a slim rail when shut. For Progress, whose panel is a drill-in
+rather than a setting: G1 no button (the same cell again, or Esc), G2
+`>>` at its top-left, G3 the same as Print. A shortcut is offered
+separately. Nothing is built until he picks.
+
+**Reduce motion.** He switched Windows' animation effects on and asked
+why the app does not animate regardless. It could; the single rule
+`@media (prefers-reduced-motion: reduce) { .slide { transition: none } }`
+is what stopped it. The browser reports the OS accessibility setting
+there, so honouring it is the convention, and it is kept until he rules
+otherwise.
+
+#### His third look (2026-11-28)
+
+Rulings in DESIGN 23, "His third look". What was found on the way:
+
+- **Print's table was mostly its own.** It used the shared sorter, but
+  it had its own band (`bandRow`) and no frozen columns. Its band stuck
+  only the count, so the section name scrolled away under it, which is
+  what he saw. It now uses the Roster's `sectionBand`, given an
+  optional leading cell (the group's tick) and a noun (spares). Its
+  frozen columns use the Roster's CSS, widened to
+  `:is(#roster, #p-who)` so the specificity, and so the Roster's own
+  rules, are unchanged. The Roster's `--pin2` code became
+  `pinOffsets`, which sets `--pin2` and `--pin3` from measured heading
+  widths.
+- **A 1px slip, found by measuring, not by looking.** Print's frozen
+  cells rested 0.67px right of where they stuck and moved on the first
+  pixel of scroll; the Roster's, measured the same way at the same
+  size, did not move. The cause: the table sits in a bordered `.pcard`
+  that scrolls inside a bare `.ptable`, so the cells rest inside the
+  card's border but stick to the scroller's edge, and once scrolled
+  the card's left border went with the content. Now the card has no
+  left border and the frozen tick column draws that edge. Measured
+  after: tick, name and band label all motionless at 0, 1 and 150px of
+  scroll.
+- **The reset could not be pressed.** Clicking it did nothing: the
+  "For everyone" half of the split heading (2026-11-27) lay over it,
+  which `elementFromPoint` confirmed. It is now absolutely placed
+  above the grid, and the label stops short of it. Clicked for real
+  after: it returned the table to print order and hid itself.
+- **Operated, on Demo at 760px wide:** Name clicked twice (Name ↓ 1,
+  # ↑ 2; the stack numbers stayed with their rows); a band shut by
+  its click; the reset clicked. The Roster was re-measured after the
+  pin change: `--pin2` 110px, its second name column starting exactly
+  where the first ends, neither moving across a 200px scroll.
+- **Not done:** one table for every tab. What that takes is in the
+  roadmap; it wants a design first, since the Roster, Progress and two
+  Scans tables all move.
+
+The collapse button. He likes one button in one place, but sees two
+problems: Progress has nowhere natural for it, and on Print the header
+button is far from the panel it opens. Proposed: the button belongs to
+the panel, at its top-right corner, and a shut panel leaves a slim rail
+with the button in the same spot. It is on the panel, so it is found
+where the panel is; it never moves, because the rail is at the same
+right edge; and Progress gets it by the same rule, its drill-in shut to
+a rail that a click on a cell opens. Waiting on him.
+
+Full check after the table work: all clear, 1928 printit tests and 220
+checkit, audit and docs clean.
+
+**The design, written (same day).** DESIGN 24 is one table for every
+tab. It lists the six tables and what each does today, which turned up
+three ways of freezing a column (the Roster's classes, Progress's fixed
+190px and 54px, and a `pinright` on the stacks table with no rule
+behind it), and `min` and `grow` on the matched table that nothing
+reads. It sets out the shape of `makeTable`, the order of the moves
+(the Roster first), and three questions for him. DESIGN 25 is the
+rail.
+
+**The rail, shown before it is built.** Progress on Demo at 1280 by
+720. The rail was a temporary element put into the page with the
+browser tool for three screenshots, then removed by a reload; nothing
+in the source changed. Measured: the main column went from 1077px to
+1049px, exactly the 28px. In the open picture the panel's button was
+moved to 4px from the panel's edge, the rail button's spot. Measuring
+the window's edge instead put it under the page's 15px scrollbar,
+because the open panel brings the scrollbar with it; a real build
+measures from the panel.
+
+#### His fourth look: scrollbars, roominess, and making unification stick (2026-11-28)
+
+Rulings in DESIGN 24.4 to 24.7 and 25.
+
+- **I was wrong about the bands.** I told him Progress's bands scroll
+  with the table and the others hold still. I had read a CSS comment
+  (`#progress-grid tr.secband td { position: static }`) and not
+  measured: the cell is static, but the label and count inside it
+  stick, as on the other two tables. He checked and saw no difference.
+  A comment is a claim; a measurement is the answer.
+- **The Progress panel stayed open on every other tab.** `#cellside`
+  sits outside `#view-progress`, so `show()` hiding the view did not
+  hide it. Now `show()` calls `closeCell(true)` for any other tab,
+  which shuts it without the slide (sliding out over the next tab is
+  the same bug for a fifth of a second). Operated: panel open on
+  Progress, a real click on Roster, panel hidden. The panel was opened
+  from script for this check: at the pane's scale, clicks aimed from
+  measured rectangles landed a row off, and the thing under test was
+  leaving the tab, not opening the panel.
+- **Scrollbars.** The Roster's `body.tall .scroller::-webkit-scrollbar`
+  rules gave it a bar with no arrow buttons, and set no
+  `::-webkit-scrollbar-corner`, so the square where its two bars met
+  was the browser's default white: his "weird white rectangle". The
+  Seating palette had a thin bar of its own; everything else had the
+  browser's. All of it is replaced by one `scrollbar-color` on
+  `:root`. The property is inherited, so it reaches every scroller,
+  and it colours the corner. Rounded frames clip their bars with
+  `clip-path: inset(0 round ...)`; `border-radius` alone does not clip
+  a scroller's own bars. The palette is not clipped, because the clip
+  would take its shadow too.
+- **The pane fakes a phone below 768px.** Checked at 760px wide, the
+  bars came out as thin overlays with no arrows, which is what the
+  pane's mobile emulation does, not the CSS. At 900px: arrows on both
+  bars, a dark corner, bars cut at the rounded corners.
+- **Roominess, measured.** Text, row and heading sizes per table are
+  in DESIGN 24.6. The Roster's 45px rows come from 32px edit boxes in
+  6px of cell padding; the target is 34px rows with every control in a
+  cell 26px tall. Not built yet.
+- **Making it stick.** He asked for something in the main docs to
+  force unification. A paragraph would not do it: belief 2 already said
+  "one copy" while the copies were being made. So there are three
+  things:
+  - belief 2 in WORKING_RULES now names the interface;
+  - printit's map lists the one piece for each job;
+  - `tests/test_one_copy.py` checks it. Its "one place only" checks
+    cover what is already single: the scrollbar, the band, the frozen
+    offsets and the slide. Its ratchets list what is not yet single
+    (six sorters, eleven rules that style a select other than `psel`).
+    A ratchet fails on a new copy, and also on a listed copy that has
+    gone, so the list has to shrink with the work.
+
+  Watched failing on a planted `.pen::-webkit-scrollbar` and a planted
+  `breakSort = makeSorter(...)`, each with its own sentence; both were
+  removed again. A first version also checked that only `.slide`
+  animates a width; two unrelated rules do (`.dropzone-plus`,
+  `.shapeghost.grown`), so it checks `slidePanel` instead.
+- **Panel widths.** SAP Fiori's side panel opens at 320px; Material's
+  side sheet runs from 256px to 400px. Neither gives each screen its
+  own width. Proposed: one 280px token for both panels.
+- Full check all clear: 1934 printit tests (the six new ones
+  included), 220 checkit, audit and docs clean.
+
+#### One table, built (2026-11-28)
+
+He said "get building". DESIGN 24 and 25 are built; 24.8 and the end
+of 25 record where the build differs from the plan.
+
+**The order, and how each move was checked.** Each move was meant to
+change nothing visible, so each was measured before and after on Demo:
+- **The Roster** first: `--pin2` stayed 110px, with the same column
+  widths, both bands, and 48 edit boxes. Operated: a real click dropped
+  a student (Dropped band, 820 at 3, count 7), and a real click put
+  them back. Nothing was saved.
+- **Print**: the same rows, bands and frozen offsets. Operated: an
+  untick showed a dash and renumbered the rows after it without moving
+  one; adding a spare made it #9; removing it put Demo back.
+- **The three Scans tables**: Demo has no scans, so they were fed
+  stand-in rows in the page and drawn. Stacks sorted newest first with
+  `gone` set; unplaced pages sorted by file, then page; the matched
+  table banded by section when sorted that way. Restored after.
+- **Progress**: 240 cells (8 × 30), with Name and Sec holding still
+  across a 200px scroll. A real click on a cell opened the panel.
+
+**What `makeTable` took from the Roster:**
+- `sizeColumns` and the drag grip now take the table rather than
+  `#roster` and `COLUMNS`.
+- Saved widths are per table (`<key>Widths`, so the Roster's are still
+  `rosterWidths`).
+- Frozen columns are numbered by the table, so a tab writes
+  `pin: "left"` and never `left2`.
+- A `redraw` option, so a sort or a band redraws the tab's whole view
+  (the Roster's count) and not just the table.
+
+The grip first went in through local aliases that kept the old names
+(`rosterWidths = t.widths`), which was a copy wearing a disguise. It
+was rewritten against `t` before anything used it.
+
+**Names.** `_shown_sort` and `_split_for_sort` now also return
+`name_guessed`, and Print's students now carry the parts. On Demo every
+part is a guess, since its roster has no First and Last, so every name
+is greyed, as on the Roster. The switch was operated on Progress: the
+order flipped there and not on the Roster, then flipped back.
+
+**Roominess, measured to equal.** The first pass gave rows of 36, 35
+and 34, bands of 43, 35 and 43, and headings of 32, 36 and 35. There
+were three causes:
+- the shared rule also caught the band rows;
+- each table padded its own headings;
+- the Roster's edit boxes and drop button sat on the text baseline, a
+  pixel above the bottom, which a per-cell readout (all 36.17px
+  around 26px controls) showed.
+
+After the fixes: every row 35, every heading 32, every band 35.33.
+
+**The rail.** The first build put Print's `»` inside the scrolling
+settings, so it measured 19px from the edge while open and would have
+been 4px on the rail. It is now in a non-scrolling head. Both
+operated by real clicks:
+- **Print:** put away, then brought back after a reload, which
+  remembered it.
+- **Progress:** the rail before any cell (it says how to start); a cell
+  opened; put away (the cell went unlit); brought back (the same cell,
+  lit); a tab switch took the panel and the rail away. Open and shut,
+  each button measured at the same spot.
+
+**Found on the way:**
+- `onclick = closeCell` would have handed the click to `now` and shut
+  without the slide. It is wrapped.
+- In a browser-laid-out table the name switch lay on "FIRST" (a float
+  there takes no width), and once made inline it came before the
+  label, since the sorter adds a heading's extras first. It is now
+  placed at the heading's right with room kept, measured 8px clear and
+  centred.
+- `test_gui_markup` caught `:not(.tiny)` as a bare `.tiny`, which
+  Seating also defines; it is now `:not(.iconbtn.tiny)`.
+
+**Enforced.** `test_one_copy.py` now checks `makeTable`,
+`nameColumns`, `placeNameColumns` and `setDock` are each defined once,
+and that `--row-h`, `--ctl-h`, `--head-h` and `--side-w` are each set
+once. Watched failing on a planted `--row-h` and a planted `setDock`,
+with the files restored byte for byte. Full check all clear: 1936
+printit tests, 220 checkit, audit and docs clean.
+
+**Not done.** The Prior assessments table (`#runs`) was not in the
+design's list and is not yet a `makeTable` (roadmap). The eleven
+select rules are still on their ratchet.
+
+#### One table, second pass (2026-11-28)
+
+His look at the build above, the same day: Print's table "still isn't
+in alignment with the others"; fold in Prior assessments; one kind of
+dropdown; one kind of "slider"; `#` out of the frozen columns; skills
+that do not wrap; and research on how wide a frozen block may be.
+DESIGN 26 is the decision record, and 26.9 says where the build adds
+to it.
+
+**Why Print still did not match.** 24 shared the heights and left each
+tab's own type on top of them. Measured on Demo: Print's headings were
+11px, weight 700, spacing .07em and aligned to the bottom of the cell
+with no padding under them (the "cut off"); the Roster's were 12px, 600,
+.04em, centred. Progress's skill headings had their own spacing too.
+The bold names were 24.6's own instruction ("a name in weight 600
+where it is the row's subject"), which only Print had followed. Now one
+heading and one cell are set on `table.dtable`, and a test lists every
+rule that sets a cell's type or padding for one table: two remain, both
+cells that hold pictures.
+
+**The scanner behind that test** first counted `th button.sort` as a
+rule about a cell, and split `:is(td, th)` at its comma. It now splits
+only top-level commas and asks whether the *last* compound of a
+selector is the cell. It cannot see a rule written on a column class
+alone (`.pname { font-weight: 600 }` was one), which is a gap.
+
+**Dead CSS found by the same scan**: the old Print tab's `#who` table,
+`table.seeds`, `.mode`, `select.picker`, `.extra`, `select.vpick`,
+`.seg`, `.segmented`, the hide-override rule. Nothing in the page or the
+scripts named any of them. Removed; `#build-out p` and `button.reset`
+are the last of that tab (roadmap).
+
+**The frozen edge.** Moving `#` after First left Print's hairline on a
+column that was no longer the frozen block's last, because each table
+drew its own edge (`#roster .pinleft2`, `#p-who .pinleft4`, Progress's
+`border-right` on every frozen cell). `makeTable` now marks the last
+frozen column `.pinedge` and one rule draws it.
+
+**Per student on one line.** `nowrap` alone was not enough: the box is
+a 3:2 grid with `minmax(0, ...)` parts, so the chips would have
+overflowed into each other. `fitSkillParts` gives each part a floor of
+the widest row's, as two variables on the table that the heading's
+grid reads too, so the labels stay over their parts. Its first version
+measured `scrollWidth`, which is never less than the part's current
+width, so the floor could only grow -- it read 274px with no skills at
+all. It adds up the chips now. Checked with eight skills for everyone
+at 1280 and 1000 wide: every row 35px, the frame 516px showing a 732px
+table, a scrollbar under it.
+
+**Prior assessments** had four plain tables: the run list, the
+delisted runs, a run's skills, and the email list. All four are
+`makeTable`s, and so is the gradebook's column match. Delisted is the
+run list's last band, shut at first like the Roster's Dropped, with its
+sentence as the band's tooltip.
+- **The run list drew nothing at first**: the sorter's heading code did
+  `classList.add(column.cls)`, which throws on `"ro seedcell"`. The
+  error became a toast. Fixed in the shared heading, so every table can
+  take a column with several classes.
+- **The email list put `.warnline` on a `<td>`.** `.warnline` is
+  `display: flex`, which stops a cell being a cell: the Pages column
+  was 16px wide with its sentence clipped and the row lines broken. That
+  was true before this change too. The warning is a span in the cell.
+- The email list's names are the two name columns; the server sends the
+  parts with each letter by `_shown_sort`'s rule (`_letter_parts`). The
+  preview steps through the letters in the table's order.
+
+Operated on Demo with real clicks: delisted Checkpoint B (the band
+appeared shut, "1 run", tooltip present), opened the band, put it back
+(Demo is as it was); opened Checkpoint A's page (its skills table, 35px);
+opened its email page (no send, and Demo has no form script) and
+clicked Elm, which showed "3 of 6" and Elm's letter. The gradebook's
+column match was fed a stand-in file in the page and drawn, then put
+back to nothing.
+
+**A heading carrying the reset** was right-aligned by a rule meant for
+the Roster's wordless actions strip, which had also pushed Progress's
+"Last" to the right of its names since 24. Only a heading with no words
+is right-aligned now.
+
+**One dropdown.** Every `<select>` is a `psel` in `selectArrow`'s box:
+the Print version cell (now with the arrow, 26px in a row), Update
+form's "How many", the gradebook profile's picks. Beside "How many",
+Update form's text boxes were 29px with smaller corners; `.fields
+input` is now 32px with the dropdown's corners. Measured: all five
+fields 32px on one line.
+
+**One choice control.** `makeTrack` replaces `matchedMarkCell`'s and
+`cellTrack`'s two builds of the same track, Answer keys' grid of cells,
+and Seating's row of section buttons. Answer keys' segments first came
+out 39 to 62px wide with `flex: 1 1 auto`; a grid of
+`minmax(max-content, 1fr)` columns then gave the number box 143px,
+because a text box brings a default width of twenty characters to the
+share. `width: 0; min-width: 100%` on the box gives five even 50px
+segments. Two measurements in between were of a stale stylesheet: a
+hash-only navigation does not reload the page, so a CSS change needs a
+real reload before anything is measured. Operated: clicking "2" lit
+"2"; typing 5 in the box lit the box. The Progress drill-in's track
+measured as before (28 by 22, Passed lit). Seating's switch moved from
+820 to 830 and back by real clicks.
+
+**Watched failing.** Each new check failed on a planted copy, with the
+file restored byte for byte after: a per-table cell weight, a new
+select rule, a table outside `makeTable`, a second `makeTrack`, and a
+`review-pick` class.
+
+**The research for 26.4** (how wide a frozen block may be): NN/g's data
+tables article, Canvas's and Brightspace's gradebooks, Airtable's and
+Notion's limits, AG Grid's pinning rule, Elastic's EUI and GitHub's
+Primer guidelines. What each says is in DESIGN 26.4; nothing there is
+built until he chooses.
+
+**Full check:** 1939 printit tests and 220 checkit tests passed, audit
+clean. The docs check failed once, on printit's map at 453 lines
+against its 450: the three new rows in its one-piece table were folded
+into the rows they belong to, and it passed.
+
+#### The frozen block's width, and what he saw next (2026-11-28)
+
+He chose both parts of DESIGN 26.4, asked whether the track's pill was
+discordant beside rounded rectangles, renamed Print's skill headings,
+and reported a gap between Print's tick and the name. DESIGN 26.10.
+
+**The cap.** `fitPins` in `makeTable` measures the headings after
+drawing and freezes wished columns from the left while they fit in a
+third of the scroller's width, never fewer than the leading name and
+whatever is before it. A column's `pin: "left"` stays the wish;
+numberPins writes `pinNow`, and every reader asks `pinOf(column)`. Before
+this, `numberPins` rewrote `pin` itself ("left2"), which left no record
+of the wish once a column was thawed. A `ResizeObserver` on the
+scroller re-fits; a redraw happens only when the count changes, and a
+flag stops the redraw's own fit from setting off another. Measured on
+Demo: Print at 607px wide froze tick and Last (First thawed, the edge
+line on Last) and froze First again at 1280; Progress at 607 froze Last
+only, at 1000 Last and First with Sec thawed, so the order is right to
+left. A new test fails if anything builds a `pin` class from
+`column.pin` directly.
+
+**A name part is at most 140px.** `NAME_MAX` in app.js is the one
+number: the Roster's four name boxes take it as their `max` (220
+before; a dragged width still wins), and it is set on the page as
+`--name-max` for `.namepart`, the span `namePartText` now always
+returns. An inline block, because a browser-laid-out cell ignores its
+own `max-width`; aligned to the top, because a clipped inline block's
+baseline is its bottom edge. The whole name goes on the span's hover
+only when the span is cut (checked on `mouseenter`), so the Scans
+re-match hint on the button around it is not hidden for a name that
+fits. Operated with a 33-letter surname put into the page's memory
+(never saved; reloaded after): 140px shown of 222, "..." drawn, the
+real mouse over it gave the whole name as the title, and over "Birch"
+gave none. The Roster at 1600px: four name columns at 140, Email took
+the room.
+
+**The track is a rounded rectangle.** The app's pills were already only
+labels and status (`.chip`, `.pbadge`, `.jobchip`, the unsaved dot, a
+spinner); everything pressed is `--r-md`. The track is 8px, each
+segment 5px (8 less 2px padding and 1px border, so the curves run
+parallel). Measured: 8px and 5px.
+
+**Individual and Everyone**, over the two parts of Print's skills.
+"Add for everyone" in the panel is an action and keeps its words.
+
+**The gap: not reproduced, and the blind fix taken out.** First
+measured: tick 72-108, Last 108-163.44, `--pin2` 36px, at fractional
+and whole scroll offsets, at 800, 1000 and 1280px in the pane (pixel
+ratio 1.5). Then painted: scrolling cells red and the table yellow,
+screenshots read pixel by pixel (`pixels.py`, `yellow.py`, `enlarge.py`
+in the scratchpad). The only see-through anywhere was one column down
+the frozen block's outer left edge, where it meets the card, not
+between tick and name. A fix was built anyway on the theory that
+the browser smooths each sticky cell's edges separately: a 1px strip of
+each frozen cell's background past its right and bottom edges. It
+changed nothing that could be seen, and it hid the row rule under each
+band across the tick column, because `top: 100%` on a positioned child
+is the cell's inner edge, above its border. Taken out; the rule is back.
+A test of page zoom through CSS `zoom` was no test: `getBoundingClientRect`
+reports zoomed sizes and `left` is unzoomed, so the offsets came out
+10% wide and opened gaps of their own. The app uses no CSS zoom and no
+transform on a tab. The likeliest difference is his zoom level. On
+the roadmap until he gives it or a picture.
+
+**Watched failing:** the new `pinOf` test failed on a planted
+`"pin" + column.pin`, with app.js restored byte for byte after.
+
+**Full check:** 220 checkit tests passed, audit and docs clean; printit
+1938 passed and one failed, `test_mask_course.py`'s preferred-surname
+test. That file, `maskcourse.py`, `mask.py` and `vault.py` were being
+changed by another session during the run; the test passed on its own
+straight after, with the rest of its file and `test_one_copy.py` (46).
+
+## The roadmap, worked through (2026-11-28)
+
+He asked for the uncommitted work to be committed by feature, without
+the masking session's files, and then for the roadmap to be worked
+through after checking its entries were still true. He could not
+reproduce the seam between Print's tick and the name either, and asked
+whether the frozen-block work had fixed it as a side effect.
+
+### The commits, and what each passes alone
+
+Five in printit, on top of `b311366` (the email and preferred names,
+already committed on 11-20, so roadmap 15 and 16 had been saying
+"uncommitted" for a week):
+
+| commit | what | its own suite |
+|---|---|---|
+| `2049a38` | friendly variant names (`bank.py`) | 1865 passed |
+| `621b7e5` | responses kept per date (`responses.py`, `record.py`) | 1 failed: the Print view's pull test, which calls the GUI |
+| `7892ffa` | the job model without modes, spares, named drafts | 12 failed, all calling the GUI or testing the old GUI against the new job |
+| `77e82f3` | the Print tab and one table for every tab | (code identical to the next) |
+| `b8543d8` | DESIGN 23 to 26 and the map | 1 failed: the masking flake below |
+
+Each was run in its own worktree with `PYTHONPATH` at that worktree's
+`src`, and the first line of each log printed the path the package was
+imported from -- the venv's editable install points at the main
+checkout, so without that the four runs would have tested one tree.
+
+The middle two are red because `gui/__init__.py` is one file that every
+step changed; splitting it would mean writing patches by hand. The
+split was kept for reading, not for bisecting: a bisect landing on
+`621b7e5` or `7892ffa` should skip to `77e82f3`.
+
+The masking files (`mask.py`, `maskcourse.py`, `vault.py` and their two
+tests) were left out after checking nothing committed calls what they
+add (`carry`, `_unexact_*`, `_lines_unmasked_wrongly`): none of the
+names appears outside those five files.
+
+**The masking flake.** At `b8543d8`,
+`test_the_twin_unmasks_back_to_the_original_roster` failed while four
+suites ran at once, and passed 29 of 29 on its own straight after. The
+diff showed why, and it is not load: a pseudonym came out as a
+two-letter value equal to the skill slug `AD`, so unmasking the twin's
+roster turned `skills = ["AD"]` into a name. It is random. The masking
+session's uncommitted `_lines_unmasked_wrongly` looks aimed at it, so
+it was left to that session and put on the roadmap.
+
+### Stale entries
+
+Checked against the code, not against memory:
+
+- 15 and 16 said uncommitted; both were in `b311366`. 17 said "his look
+  at the tab" was left; he has looked four times (the notes record each),
+  and only the glyphs at their real size remain.
+- "Row height ... the 36-40px row target is untested": settled at 35px
+  (DESIGN 24.6).
+- "One student always reads in natural order" and "`Last, First` makes
+  the Name column read-only": the Roster has had no Name column since
+  11-20, and MAT 106's First and Last were filled that day, so nothing
+  of his is split by guesswork.
+- Still true, so kept: the boilerplate editor (no route exists), the
+  re-scan glyph (the chip still borrows `record`), the wheel (no
+  `setuptools` in the venv), `svelte-check` on `Jumbotron.svelte`,
+  `drop_columns`, `checkit check` inside a `{{#list}}`, EX3's `<ul>`.
+
+### Done from it
+
+**The suite's own home (was 9).** `conftest.py` sets
+`CHECKIT_PRINTIT_HOME` to a fresh temporary folder when it is imported,
+beside the line that unsets masking and for the same reason: before any
+fixture of any scope. A test that sets its own with `monkeypatch` gets
+this one back afterwards. Before changing it, the home-resolving
+functions were listed (`course.default_root`, `vault.default_root`,
+`record.home_root`, `runner.default_output_root`, `nameguard.home_root`)
+and the tests that clear the variable were read: the one that does
+(`test_vault.py`) only compares two paths. `tests/test_suite_home.py`
+holds all five to the suite's folder, once from a module-scoped
+fixture. Watched failing: with the line taken out, both tests failed.
+
+**A course with no `availability.toml`.** The roadmap said the Skills
+view answered 400 and should draw empty. Reading the code showed it was
+worse: a save could not work either, because `set_open` and
+`set_assessment` edit the file's lines and there were none. The
+template `course init` writes moved from `course.py` to
+`availability.TEMPLATE`, and `availability._text` gives the file or,
+when there is none, the template -- so a missing file reads as nothing
+open and no assessment, and the first save writes the template out
+with the change in it. Any other failure to read is still an error,
+and a file that will not parse is now an `AvailabilityError` naming
+the file rather than a bare `TOMLDecodeError`. `course init` writes
+with `atomic_write` now. Watched failing: with the missing-file branch
+taken out, four of the five new tests failed (the fifth is the parse
+error, which does not use it). Operated on Demo: the view answered 200
+with 0 of 30 open; ticking W1 and pressing Save wrote the file, its
+comments included, with `skills = ["W1"]`. The file was then removed, so
+Demo is as it was.
+
+**A course with no seating chart.** Either a missing chart could mean
+one version for everyone, or the build could refuse. It refuses:
+neighbours on one version is a printed paper nobody can take back,
+which is the first thing this project believes. `runner.run` catches
+`FileNotFoundError` on the chart and says the course has no seating
+chart yet and to make one on the Seating tab. Watched failing; operated
+on Demo through the real Build button (a date, 11-30, that no job
+folder used, chosen because of the next finding), which showed the
+sentence under "Not built". The click wrote Demo's `job.toml` and
+`jobs/Skill Checkpoint 2026-11-30/`; both were checked to be Demo's and
+removed. `record.db` was unchanged (same hash before and after).
+
+**Job folders are shared by every course** -- found while choosing that
+date. `folder_for` names a job `jobs/<title> <date>` with no course in
+it, and `_job_folder_for_run` finds a run's job by the same name. Demo's
+run is titled "Skill Checkpoint", and the real list already has
+"Skill Checkpoint 2026-10-26": a Demo build on that date would have
+written over a real course's `publication.toml`, and Reprint exactly on
+the real run would then have read Demo's. Not fixed: where existing
+folders are found after a move needs deciding first. Roadmap 18.
+
+**Print's sort reset** moved from Individual, at the far right, to the
+leading name column, as Progress has it; the cap never thaws that
+column, so the reset is in sight however narrow the window. First try:
+it sat on "LAST". The column is laid out by the browser, and the
+reset's float took no width. Making it widen the column when shown
+would have moved the clicked heading out from under the pointer.
+Instead, the rule the name-order switch already had (keep 36px on the
+right of the heading, put the control in it) now covers a reset in any
+heading with words of its own, shown or hidden. Second try: placed
+absolutely, as the switch is, it was right on Print and Progress and
+landed 95px above the table on a run's Seeds column, whose heading is
+not sticky and so is no containing block. It is now still floated,
+pulled 28px into the kept room. Measured after each change, on every
+table with a labelled reset: inside its heading, 8px from the right,
+clear of the label (8px on Print's Last), and Last and First the same
+width before and after the sort moved off its default. The two
+Print-only rules that had placed the reset over Individual went with
+it. Operated: the reset clicked by mouse put the sort back and every
+column back to its width.
+
+Noticed, not changed: sorting widens the sorted column's own heading
+(the rank, "# ↑ 2"), so the columns to its right move; Print's Sec
+moved 11px. On the roadmap.
+
+**The old Print styles**: `#build-out p`, `button.reset` and `.cellwrap`
+(the reset's old wrapper, also used by nothing) removed after a search
+of the scripts, the page and the tests.
+
+**The viewer's old-bank message** said to run `generate -r`, which
+re-rolls every version. `generate` always writes the precomputed formats
+unless told `--no-precompute` (`__main__.generate` calls `write_json`
+with `precompute=not no_precompute`), so the `-r` is gone from
+`viewer/src/utils/index.ts`. The built bundles in `docs/demo` and on
+mat-106's site keep the old text until their next viewer build; it only
+shows for a bank with no precomputed formats, which neither is.
+
+**The seam** between Print's tick and the name: he could not reproduce
+it now either. Whether the frozen-block work fixed it cannot be known
+from here: it was never reproduced in the pane before that work, so
+nothing exists to compare. The likeliest connection is the cap, which
+changed how many columns are frozen at his window width. Closed; if it
+comes back, the zoom level and a picture are what is needed.
+
+**The map's track line** still called `makeTrack` "the pill"; it now
+says a rounded track, after DESIGN 26.10.
+
+**Full check** after all of it: 220 checkit tests passed, the audit
+clean; the docs check failed once on the printit map at 456 lines of
+its 450, and passed after the additions were cut to fit. printit: one
+failure, `test_mask_course.py::test_a_preferred_surname_gets_its_own_fake`,
+the second masking test to fail only in a full run today; that file and
+the masking modules are the other session's, uncommitted, and all 34 of
+its tests passed alone straight after.
 
 ## printit's map, as it stood before 2026-11-17
 

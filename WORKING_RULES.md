@@ -69,6 +69,13 @@ these settle, they settle it.
    the gradebook export, the TOML writer. Where two copies are deliberate
    (`Roster.live()` in two places, the seat sweep in Python and JS), a test
    holds them together and the code says so.
+   **The interface is held to this too**: one table, one band, one way
+   of freezing a column, one dropdown, one scrollbar, one sliding
+   panel, used by every tab and adjusted through options, never copied
+   and restyled under a tab's own id. printit's map lists the pieces,
+   and `tests/test_one_copy.py` fails on a new copy. Before writing any
+   piece of interface, look for the one that exists; if it cannot do
+   the job, change it, so every tab gets the change.
 3. **Make the tool enforce it.** A paragraph saying "never" has been
    ignored here every time it mattered; a test, a trigger, a hook or a
    refusal has not. When a rule is broken twice, turn it into code.

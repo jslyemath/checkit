@@ -16,13 +16,14 @@ References: `DESIGN n.n` is a section of `checkit-printit/DESIGN.md`;
 | 1 | **One real gradebook round-trip.** The export is built, rewritten against his own `apply_to_brightspace.py`, audited against the record, and byte-identical to the old CLI path on his 11-13 exports. What it has never had is an upload and a re-download to compare | printit | DESIGN 14.6, 18 | him, at the next grading |
 | 2 | **A second, independent plan** for the export, as his script has. `verify_export` and the audit catch a stray or unbacked write, not a wrong plan written faithfully | printit | DESIGN 18 | nothing; only worth it if the export ever runs unattended |
 | 3 | **Read marks in, one way**, to seed a record from an existing gradebook | printit | DESIGN 18 | a decision: what a mark with no printed paper behind it looks like on Progress |
-| 15 | **Email students their results and pages** from Prior assessments. Built and checked 2026-11-19 against a local imitation of the script, not committed. Left: the first live send on `Demo`, through a borrowed form that is removed afterwards (DESIGN 21, "Testing without emailing anyone") -- which is also the first time anything here meets Google; his eye on the mail glyph. Settings' sign-in storm was found and fixed along the way, uncommitted | printit | DESIGN 21; notes, "Emailing students their papers", last subsection | **him** |
-| 16 | **Preferred first and last names; First and Last on the Roster.** Built and checked 2026-11-20, uncommitted. MAT 106's First and Last were filled by a one-time split at his request, with no printed name changed. Left: his look at the Roster, including the one compound surname, which went whole into Last | printit | DESIGN 22; notes, "Preferred names, and the registrar's in two columns" | **his eye** |
+| 15 | **Email students their results and pages** from Prior assessments. Built and checked 2026-11-19 against a local imitation of the script; committed 2026-11-20, with the fix for Settings' sign-in storm. Left: the first live send on `Demo`, through a borrowed form that is removed afterwards (DESIGN 21, "Testing without emailing anyone") -- which is also the first time anything here meets Google; his eye on the mail glyph | printit | DESIGN 21; notes, "Emailing students their papers", last subsection | **him** |
+| 16 | **Preferred first and last names; First and Last on the Roster.** Built, checked and committed 2026-11-20. MAT 106's First and Last were filled by a one-time split at his request, with no printed name changed. Left: his look at the Roster, including the one compound surname, which went whole into Last | printit | DESIGN 22; notes, "Preferred names, and the registrar's in two columns" | **his eye** |
+| 17 | **The Print job tab, rebuilt.** Built 2026-11-27, looked at by him four times since (each look in the notes), committed 2026-11-28. Left: the new glyphs at their real size | printit | DESIGN 23; notes, "The Print job tab, redesigned" | **his eye** |
+| 18 | **Job folders are shared by every course.** `jobs/<title> <date>/` carries no course, so a second course building "Skill Checkpoint" on the same date writes over the first's `publication.toml`, and Prior assessments' Reprint exactly (`_job_folder_for_run`) then reads the other course's job. Nothing has collided: only MAT 106 builds. Moving jobs under each course needs a design first -- the old folders must still be found (absence means the old behaviour) | printit | notes, "The roadmap, worked through" | nothing; a design first |
 | 5 | **The Settings tab's boilerplate editor.** A form can be created or attached from the app; editing its fixed text cannot | printit | DESIGN 12.6 (stage 8h) | nothing |
 | 6 | **Make the four renderers agree.** The student page (Svelte) and `html.xsl` / `latex.xsl` / `pretext.xsl` differ on: a knowl with both content and parts; several outtros (print keeps the first); an element inside `<m>` (the stylesheets keep the first text only); `<em>` in a title. Proposed ruling: show everything, everywhere. Touches upstream code and what students see, and the student page has no JS tests, so it is checked in a browser. `checkit check` now reports every case (`dropped`, `nested-in-m`); mat-106 hits none | platform | notes, "The renderer check" | **his ruling on each case** |
 | 7 | **A corpus of real, masked crops** for the scan thresholds, so a change to one is checked against every stack so far rather than the latest | printit | notes, "The whole codebase, read by a different model" | masked crops from a second stack |
 | 8 | **The re-scan glyph.** The chip reuses the `record` glyph; a circular arrow of its own needs the measured harness (r >= 5.8 was solved at 21px; a chip draws at 18) | printit | -- | his eye |
-| 9 | **Tests must not reach the real home.** A module-scoped fixture in `test_scans.py` wrote a vault into `~/CheckItPrintIt` on 2026-11-17. A session-wide `CHECKIT_PRINTIT_HOME` in `conftest.py` would stop every such fixture at once; check which tests rely on the default first | printit | notes, "Pseudonyms in everything the command line prints" | nothing |
 
 ## Decisions that are his
 
@@ -46,9 +47,17 @@ References: `DESIGN n.n` is a section of `checkit-printit/DESIGN.md`;
 
 - **`svelte-check` fails** on `Jumbotron.svelte`, which imports a
   `./dropdowns/Bank.svelte` that does not exist. Pre-existing.
-- **The Demo course's Skills view answers 400**, because Demo has no
-  `availability.toml` and the view reads it unguarded. A course without
-  the file should get an empty view.
+- **A pseudonym can unmask a skill slug.** At the 2026-11-28 commit,
+  `test_mask_course.py`'s round trip failed once in four runs: a fake
+  came out as a two-letter value equal to a slug ("AD"), so unmasking
+  the twin's roster turned the slug into a name. Random, not load; it
+  passed 29 of 29 alone. The masking session's uncommitted
+  `_lines_unmasked_wrongly` looks aimed at it -- check before working on
+  it.
+- **Sorting widens the column sorted on**: the rank ("# ↑ 2") takes
+  room, so the columns to its right move under the pointer (Print's Sec
+  moved 11px on 2026-11-28). The reset no longer does (notes, "The
+  roadmap, worked through").
 - **`drop_columns` pads a line above the header** with empty cells when a
   file with a preamble is trimmed for import. Nothing reads that line.
 - **`checkit check` reads a field inside a `{{#list}}` section as a
@@ -57,6 +66,10 @@ References: `DESIGN n.n` is a section of `checkit-printit/DESIGN.md`;
   loop; the check should follow sections the way Mustache does.
 - **The demo bank's EX3 puts an HTML `<ul>` in an intro**, which all three
   stylesheets drop. Upstream's example; `checkit check` reports it.
+- **The pull request for Steven still advises `generate -r`** in the
+  viewer's old-bank message. The fork's source is fixed (2026-11-28); the
+  pull request is his to update, and the built viewers (`docs/demo`,
+  mat-106's site) change at their next viewer build.
 
 ## Waiting on the world, not on work
 
@@ -83,16 +96,9 @@ Each is his call, and each was parked for a reason (DESIGN 13.8).
   820/830 split goes invisible. The trade of the design; not ruled on.
 - **Section header treatment.** Six tried, six rejected; to be judged
   against a whole tab on screen.
-- **Row height.** `--t-base` is 15px; the 36-40px row target is untested
-  against 45 students.
 - **The rail folds to icons below 900px**, so a narrow window never shows
   labels. The right threshold is unknown until used at a real size.
 - **A thin top strip, or none.** Nothing replaced the top bar.
-- **One student always reads in natural order**: a two-word surname the
-  splitter returns as one. Making a split correctable is a roster feature
-  nobody has asked for.
-- **`Last, First` makes the Name column read-only**, because the filed form
-  is derived.
 - **The glyph pass** (opened 2026-11-08): the Settings gear, the door and
   the Runs glyph are done. Ask him whether the pass continues.
 - **The Roster's "remaining comments"** were never enumerated (2026-10-20)
@@ -107,10 +113,39 @@ Each is his call, and each was parked for a reason (DESIGN 13.8).
 
 Newest first. Older work is in the notes; search them by date.
 
+- **2026-11-28** -- the roadmap worked through: the suite has its own
+  home (was 9); a course with no `availability.toml` gets an empty Skills
+  view and can save; a course with no seating chart is refused in a
+  sentence; Print's sort reset on the leading name, in room every
+  labelled heading keeps for it; the old Print styles gone; the viewer's
+  old-bank advice without `-r`. The seam between Print's tick and the
+  name: reproduced by neither of us after the frozen-block work, so
+  closed. Stale entries corrected (15 to 17 are committed; the row
+  height and the Roster's old Name column were settled). Notes, "The
+  roadmap, worked through".
+
+- **2026-11-28** -- his choices on the frozen block: a cap of a third
+  of the scroller, thawing from the right but never the leading name,
+  and a 140px limit on each name part. The track a rounded rectangle;
+  Print's skills headed Individual and Everyone. DESIGN 26.10; notes,
+  "The frozen block's width".
+
+- **2026-11-28** -- the second pass: one heading and one cell for every
+  table (Print's bold names and cut-off headings gone), Prior
+  assessments' four tables and the gradebook's on `makeTable`, `#` out of
+  Print's frozen block, Per student on one line, one dropdown (`psel`)
+  and one choice control (`makeTrack`) everywhere. DESIGN 26; notes,
+  "One table, second pass".
+
+- **2026-11-28** -- one table for every tab (`makeTable`), the Roster's
+  name columns everywhere, one roominess (35px rows), one scrollbar,
+  and side panels that shut to a rail; enforced by
+  `tests/test_one_copy.py`. DESIGN 24, 25; notes, "One table, built".
+
 - **2026-11-20** -- F5-E published: the 29th skill, a missing-value
   problem with a fictional student's work to analyse, online and ready
   to print. His three questions from 11-18 (the skill statement, the mix
-  of kinds, the mixed-number answer) were left as they were. Notes,
+  of kinds, the mixed-number answer): decided, no change this semester. Notes,
   "F5-E: analysing a student's proportional reasoning", last subsection.
 
 - **2026-11-17** -- git hooks in all three repos refuse a commit or push
