@@ -22511,6 +22511,65 @@ byte each time.
 150 masking, vault, privacy and name-guard tests pass, and 334 across
 every file that uses the file masker.
 
+## A job folder belongs to its course (2026-11-28)
+
+Roadmap 18, found while choosing a date for Demo's build test
+("The roadmap, worked through"). He said to keep going on it. The design
+went into DESIGN 27 first; the decisions there were settled by what this
+project already believes, so it was built the same day.
+
+**What was wrong.** `printjob.folder_for` put every course's job in
+`<home>/jobs/<title> <date>/`, and `_job_folder_for_run` found a
+finished run's job by rebuilding that name. A second course building
+the same title on the same date would write over the first's
+`publication.toml`, and Reprint exactly or reuse on the first course's
+run would then read the second's settings. Runs themselves were already
+apart (`<home>/<course>/<title>/`).
+
+**What was there, counted before deciding:** 24 shared job folders; 14
+name MAT 106 in `[course] folder`; 10 predate courses, name none and
+carry their own `roster.toml`.
+
+**What was built.**
+
+- `printjob.jobs_root(space)` is `courses/<name>/jobs`; `folder_for`
+  takes the course. `write_job` and the Print tab's shown folder use it.
+- `printjob.find_job(space, title, date)` is the one place a run's job
+  is found, for Reprint exactly and reuse alike (`gui._job_for_run`
+  turns its refusal into the tab's message). The course's own folder
+  first; then the shared one, accepted only when its `[course] folder`
+  is this course or absent (a pre-course job: absence means the old
+  behaviour). Read with `tomllib` for that one key rather than
+  `publication.load`, which would refuse another course's job for
+  reasons of its own before the ownership question was asked. Another
+  course's job is refused with a sentence naming that course; an
+  unreadable one is refused as unknown, not guessed.
+- Nothing moved. The old folders are what those runs were built from.
+- `jobs` joined `NEVER_COPY` in `maskcourse`, with a reason, so a twin's
+  report does not call it "a directory nobody has classified".
+- `course.newest_job` still reads the shared folder: only pre-course
+  jobs have a roster to adopt.
+
+**Tests.** `TestAJobBelongsToItsCourse` (seven). Watched failing: with
+the ownership check taken out, the "another course's job" test failed;
+with `jobs_root` pointed back at the shared folder, three failed. Two
+older tests in `test_print_view_fixes.py` asserted on the shared folder.
+One ("a preview writes no job folder") would have gone on passing with
+nothing to check, since nothing writes there now; both now assert on the
+course's folder, and that the shared one stays untouched.
+
+**On real data**, read-only: every run in MAT 106's record (14) finds
+its job, all in the shared folder; none refused. Demo's two runs find
+none anywhere -- their job folders were already gone before this
+change. Operated on Demo: "Start a new run from these settings" showed
+"this run's settings are not on disk any more. Looked for a
+publication.toml in ...\courses\Demo\jobs\Checkpoint B 2026-11-02 and in
+...\jobs\Checkpoint B 2026-11-02." Demo's folder unchanged after.
+
+**Full check**, with this and the finished masking: all clear --
+1956 printit tests, 220 checkit, audit and docs clean. The first full
+run of the day with no masking test failing.
+
 ## printit's map, as it stood before 2026-11-17
 
 `checkit-printit/CLAUDE.md` was 2,171 lines and loaded into every printit

@@ -19,7 +19,6 @@ References: `DESIGN n.n` is a section of `checkit-printit/DESIGN.md`;
 | 15 | **Email students their results and pages** from Prior assessments. Built and checked 2026-11-19 against a local imitation of the script; committed 2026-11-20, with the fix for Settings' sign-in storm. Left: the first live send on `Demo`, through a borrowed form that is removed afterwards (DESIGN 21, "Testing without emailing anyone") -- which is also the first time anything here meets Google; his eye on the mail glyph | printit | DESIGN 21; notes, "Emailing students their papers", last subsection | **him** |
 | 16 | **Preferred first and last names; First and Last on the Roster.** Built, checked and committed 2026-11-20. MAT 106's First and Last were filled by a one-time split at his request, with no printed name changed. Left: his look at the Roster, including the one compound surname, which went whole into Last | printit | DESIGN 22; notes, "Preferred names, and the registrar's in two columns" | **his eye** |
 | 17 | **The Print job tab, rebuilt.** Built 2026-11-27, looked at by him four times since (each look in the notes), committed 2026-11-28. Left: the new glyphs at their real size | printit | DESIGN 23; notes, "The Print job tab, redesigned" | **his eye** |
-| 18 | **Job folders are shared by every course.** `jobs/<title> <date>/` carries no course, so a second course building "Skill Checkpoint" on the same date writes over the first's `publication.toml`, and Prior assessments' Reprint exactly (`_job_folder_for_run`) then reads the other course's job. Nothing has collided: only MAT 106 builds. Moving jobs under each course needs a design first -- the old folders must still be found (absence means the old behaviour) | printit | notes, "The roadmap, worked through" | nothing; a design first |
 | 5 | **The Settings tab's boilerplate editor.** A form can be created or attached from the app; editing its fixed text cannot | printit | DESIGN 12.6 (stage 8h) | nothing |
 | 6 | **Make the four renderers agree.** The student page (Svelte) and `html.xsl` / `latex.xsl` / `pretext.xsl` differ on: a knowl with both content and parts; several outtros (print keeps the first); an element inside `<m>` (the stylesheets keep the first text only); `<em>` in a title. Proposed ruling: show everything, everywhere. Touches upstream code and what students see, and the student page has no JS tests, so it is checked in a browser. `checkit check` now reports every case (`dropped`, `nested-in-m`); mat-106 hits none | platform | notes, "The renderer check" | **his ruling on each case** |
 | 7 | **A corpus of real, masked crops** for the scan thresholds, so a change to one is checked against every stack so far rather than the latest | printit | notes, "The whole codebase, read by a different model" | masked crops from a second stack |
@@ -105,6 +104,12 @@ Each is his call, and each was parked for a reason (DESIGN 13.8).
 ## Done
 
 Newest first. Older work is in the notes; search them by date.
+
+- **2026-11-28** -- a job folder belongs to its course (was 18): new jobs
+  are written under `courses/<name>/jobs/`, and an old run's job is read
+  from the shared folder only if it names this course or none. Nothing
+  moved; all 14 of MAT 106's runs still find theirs. DESIGN 27; notes,
+  "A job folder belongs to its course".
 
 - **2026-11-28** -- masking finished: no pseudonym is invented that the
   folder already holds, and every twin must unmask back to its source
