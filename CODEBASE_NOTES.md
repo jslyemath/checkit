@@ -22435,6 +22435,82 @@ the second masking test to fail only in a full run today; that file and
 the masking modules are the other session's, uncommitted, and all 34 of
 its tests passed alone straight after.
 
+## A pseudonym that was already in the file, finished (2026-11-27 and 28)
+
+Another session built most of this on 2026-11-27 and stopped without
+committing or writing it up; its last edit was at 15:18 that day. On
+the 28th he asked for the masking to be finished. No other session was
+running, and the five files had not changed in a day, so this one took
+them over. What follows is reconstructed from its code and docstrings,
+then checked.
+
+**What was wrong.** Unmasking is a text pass: it replaces every
+occurrence of a pseudonym, and cannot tell one that masking put there
+from the same letters that were in the file all along. A twin's fake
+preferred given name came out as a two-letter shortening equal to a
+skill code, `AD`, and the roster's `skills = ["AD"]` unmasked to the
+student's real preferred name. One twin in seventy-five on the test
+roster, at random. The same failure was seen independently in this
+session's per-commit run (notes, "The roadmap, worked through").
+
+**What it did.** `Vault.carry(text)` is told the whole of every file a
+twin will be made of before any pseudonym is invented, and every place
+a pseudonym is invented (`_pick`, the shortened and lengthened forms,
+fake domains, `mask`'s candidates) refuses one that occurs in carried
+text -- judged as unmasking judges it, without case and only at word
+edges (`WORD_BEFORE`, `WORD_AFTER`, now one copy shared with `_apply`).
+A three-letter fake given name has one shortening, so when `carry`
+rules every spelling out, fresh given names are drawn, lazily, so a
+vault that never gets that far comes out as before. Three checks then
+prove the round trip on the result: `_lines_unmasked_wrongly` for a
+course's text files, `_unexact_cells` for a database cell by cell, and
+`_unexact_columns` in `mask_file` for a CSV. Each refuses the twin,
+deletes it, and names lines, columns or `table.column`, never values.
+The database and CSV checks unmask all cells in one pass with NUL
+between them: one pass per cell made MAT 106's twin take 15s, not 6.
+
+**What was left: a second collision, the other way round.** The full
+check failed `test_a_preferred_surname_gets_its_own_fake` once with all
+of the above in place. A probe ran its assertions over vault seeds 0 to
+299 instead of the random one: 7 failed, all one way -- the preferred
+surname's fake equalled another student's fake surname. A preferred
+surname's fresh draw is kept in that person's `strings`, not `fake`;
+`Vault._invent` drew a later student's fake names avoiding every
+`fake`, not every `strings`. So the later student could be drawn the
+surname already standing for the earlier one's preferred surname, and
+unmasking had one string with two real values. `_invent` now avoids
+both, without case. Over 600 seeds: no failures.
+`test_no_fake_stands_for_two_people_whatever_the_seed` sweeps 200 fixed
+seeds asserting the general rule (no fake of two letters or more stands
+for two people), so it cannot pass by luck; with the fix taken out it
+failed.
+
+**Watched failing, all of it.** The other session's five new tests had
+no record of having been broken, so each guard was taken out in turn
+and its test run: carrying the folder (3 failed), the text round trip,
+the database round trip, the CSV round trip, the fresh given names (1
+failed each). The first run of that script reported "no tests ran" for
+the last two -- the test ids named the wrong file -- which proves
+nothing; rerun with the right ids, both failed. Files restored byte for
+byte each time.
+
+**On real data**, read-only, counts only:
+
+- The two real vaults (`MAT 106.json`, 313 pseudonyms; `Demo.json`, 40)
+  hold no pseudonym standing for two people, so nothing invented before
+  this fix needs repairing.
+- A twin of each real course into a temporary folder, vault loaded and
+  never saved (its file's time unchanged), twin deleted after. MAT 106
+  was refused, and the reason read with every real value the vault
+  knows blanked: only the old digit check (`form.toml`, `record.db`: seeds
+  and hashes), which `--allow-digits` is for. With it: made in 4.5s,
+  9 files, every round trip exact. Demo: made in 0.1s. A first version
+  of that probe reported Demo "refused (TypeError)"; the TypeError was
+  the probe's own, taking `len` of a count.
+
+150 masking, vault, privacy and name-guard tests pass, and 334 across
+every file that uses the file masker.
+
 ## printit's map, as it stood before 2026-11-17
 
 `checkit-printit/CLAUDE.md` was 2,171 lines and loaded into every printit

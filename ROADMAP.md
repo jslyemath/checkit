@@ -47,13 +47,6 @@ References: `DESIGN n.n` is a section of `checkit-printit/DESIGN.md`;
 
 - **`svelte-check` fails** on `Jumbotron.svelte`, which imports a
   `./dropdowns/Bank.svelte` that does not exist. Pre-existing.
-- **A pseudonym can unmask a skill slug.** At the 2026-11-28 commit,
-  `test_mask_course.py`'s round trip failed once in four runs: a fake
-  came out as a two-letter value equal to a slug ("AD"), so unmasking
-  the twin's roster turned the slug into a name. Random, not load; it
-  passed 29 of 29 alone. The masking session's uncommitted
-  `_lines_unmasked_wrongly` looks aimed at it -- check before working on
-  it.
 - **Sorting widens the column sorted on**: the rank ("# ↑ 2") takes
   room, so the columns to its right move under the pointer (Print's Sec
   moved 11px on 2026-11-28). The reset no longer does (notes, "The
@@ -112,6 +105,13 @@ Each is his call, and each was parked for a reason (DESIGN 13.8).
 ## Done
 
 Newest first. Older work is in the notes; search them by date.
+
+- **2026-11-28** -- masking finished: no pseudonym is invented that the
+  folder already holds, and every twin must unmask back to its source
+  exactly (another session's work of 11-27, taken over); a later
+  student can no longer be drawn the fake already standing for an
+  earlier one's preferred surname. Notes, "A pseudonym that was already
+  in the file, finished".
 
 - **2026-11-28** -- the roadmap worked through: the suite has its own
   home (was 9); a course with no `availability.toml` gets an empty Skills
