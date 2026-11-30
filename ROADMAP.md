@@ -50,6 +50,14 @@ References: `DESIGN n.n` is a section of `checkit-printit/DESIGN.md`;
   room, so the columns to its right move under the pointer (Print's Sec
   moved 11px on 2026-11-28). The reset no longer does (notes, "The
   roadmap, worked through").
+- **Version letters can share an exercise.** `choose_seeds` keeps a
+  skill's letters on different seeds, and in mat-106 many seeds hold the
+  same exercise: printable seeds against distinct exercises, D1-E 600 to
+  2, W4-E 300 to 2 and 5, W1-E 600 to 10, R1 150 to 12-18 a variant
+  (counted 2026-11-30). With three versions D1-E always repeats one. May
+  be intended for some skills; his to say, then a DESIGN section before
+  any change, which must not alter a past run's draw (notes, "Students
+  and keys as separate PDFs", last paragraph).
 - **One course's pseudonym can be another vault's real value.**
   `privacy.mask` runs every vault in turn, and Demo's invented students
   are drawn from the same pool of names as every vault's fakes. One MAT
@@ -112,6 +120,12 @@ Each is his call, and each was parked for a reason (DESIGN 13.8).
 ## Done
 
 Newest first. Older work is in the notes; search them by date.
+
+- **2026-11-30** -- the student copies and the keys as PDFs of their own,
+  the keys 1, 2 or 4 to a page, skills kept whole; buttons to open each
+  on the card and the run page; a setting of this computer to open them
+  after a build; `checkit-printit split`. printit DESIGN 30; notes,
+  "Students and keys as separate PDFs".
 
 - **2026-11-29** -- a paper's skills print in bank order (R1 and R2 were
   landing wherever "add for everyone" put them). DESIGN 28; notes, "A

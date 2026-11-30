@@ -22682,6 +22682,62 @@ in turn, 44 of 45 unmask exactly. One MAT 106 pseudonym is the name of a
 Demo student, so Demo's vault masks it again. That predates tonight --
 the fakes were not changed -- and nothing real shows.
 
+## Students and keys as separate PDFs; keys several to a page (2026-11-30)
+
+His ask: keep `main.pdf` as it is, and have printit make the student
+copies and the keys as PDFs of their own, the keys 1, 2 or 4 to a page;
+buttons to open each, and a setting to open them as soon as a build
+finishes. Planned first (printit DESIGN 30), his four answers recorded
+there (30.5), then built.
+
+**What made it simple.** `main.pages`, which TeX writes, already names
+every page's kind, skill, seed and place within its paper, so the split
+needs nothing but `main.pdf` and that index -- no new TeX, no rebuild,
+and it can be rerun on any old run (`checkit-printit split`). The student
+PDF is `main.pdf` up to the first key page *exactly*, so every footer
+code and page number Scans reads is unchanged. And `pypdfium2`, already
+a dependency for Scans, can place a page on a sheet as a scaled form
+object; a five-minute trial (four grey pages onto one sheet, one slot
+empty, the render sampled per slot) settled that before the plan relied
+on it.
+
+**The layout** is an exact search, not a greedy fill: after each
+version the only state that matters is the slots used on the current
+sheet, so a table over (versions placed, slots used) holds every layout
+worth considering. Cost is (crossings inside a skill, sheets), compared
+in that order, because he said keeping a skill together matters more
+than paper. Tested against a brute force that knows nothing of versions
+or the search -- every cut of the page sequence into sheets -- on 250
+random lists at 2 and at 4: the search's cost is always the minimum of
+the cuts that keep the walls. **Found by a break-check**: making later
+ties win changed nothing any test saw, and working out why showed the
+docstring's account of ties was wrong. Ties are layouts of equal cost
+that fill earlier sheets differently; the table keeps the one whose
+earlier sheets are fuller. Two tests now pin it, and both fail when it
+is broken.
+
+**Watched failing**: four breaks of the layout, six of the files, five
+links of the setting's path, two of the CLI's opening, the locked-file
+refusal -- each caught, each restored byte for byte.
+
+**On a real compile**: a copy of Demo in a scratch home (Demo's record
+untouched), compiled by pdflatex, split at 1, 2 and 4: page counts as
+the rules predict (4 skills x 3 versions, FCP two pages: 16, 8 and 5
+sheets a set; two sets, the 4-up one padded to 6). The sheets were
+looked at: at 2, an FCP key reads as an open booklet. Then through the
+app on that copy: every control clicked, a build, Keys opened in the PDF
+app from the card, the setting written as one line, a rebuild opening
+the keys by itself.
+
+**Two tests' stand-ins were behind the real result** (`split` missing),
+and the draft round-trip guard caught `keys_per_page` missing from its
+list -- both are what those tests exist for.
+
+**Noticed, not done**: in that Demo build two version letters of R1 got
+the same exercise. Counted across mat-106's printable seeds, several
+skills have far fewer distinct exercises than seeds (D1-E: 2 among 600),
+and the draw keeps seeds distinct, not exercises. On the roadmap.
+
 ## printit's map, as it stood before 2026-11-17
 
 `checkit-printit/CLAUDE.md` was 2,171 lines and loaded into every printit
