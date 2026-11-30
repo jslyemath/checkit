@@ -58,6 +58,12 @@ References: `DESIGN n.n` is a section of `checkit-printit/DESIGN.md`;
   be intended for some skills; his to say, then a DESIGN section before
   any change, which must not alter a past run's draw (notes, "Students
   and keys as separate PDFs", last paragraph).
+- **D4's stock problem** (the original type): the full stop after its
+  percent wraps alone onto the next line on the site; it says "his
+  phone" then "their investment"; and by hand it asks for things like
+  47.3% of $812.56, heavier than the four types beside it. His to say
+  whether the numbers are meant to be that heavy (notes, "D4: four more
+  problem types").
 - **One course's pseudonym can be another vault's real value.**
   `privacy.mask` runs every vault in turn, and Demo's invented students
   are drawn from the same pool of names as every vault's fakes. One MAT
@@ -120,6 +126,12 @@ Each is his call, and each was parked for a reason (DESIGN 13.8).
 ## Done
 
 Newest first. Older work is in the notes; search them by date.
+
+- **2026-11-30** -- D4 has five problem types, not one: sale price plus
+  tax, the amount before a change, a percent of a percent, two parts in
+  one overall percent, beside the stock problem. Numbers for hand work;
+  no wrong method lands on the answer. Regenerated and republished.
+  Notes, "D4: four more problem types".
 
 - **2026-11-30** -- the student copies and the keys as PDFs of their own,
   the keys 1, 2 or 4 to a page, skills kept whole; buttons to open each

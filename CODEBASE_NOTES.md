@@ -22738,6 +22738,90 @@ the same exercise. Counted across mat-106's printable seeds, several
 skills have far fewer distinct exercises than seeds (D1-E: 2 among 600),
 and the draw keeps seeds distinct, not exercises. On the roadmap.
 
+## D4: four more problem types (2026-11-30)
+
+**His ask:** more word-problem types for mat-106's D4 (Percent Word
+Problems), which had one: a stock rises or falls by a percent, find the
+new value. Five were drafted with what students must do and why each is
+the right difficulty. He dropped one (find the percent change from two
+counts), asked for the wording of two to make their crux hard to miss,
+and said calculators are not allowed -- students multiply and divide by
+hand. Then: move them into the generator, regenerate, republish.
+
+**The four**, each about deciding which number is the whole:
+
+- *Sale price plus tax.* The tax is on the sale price; the problem does
+  not say so. Tax charged on the original price, and the two percents
+  netted ("35% off and 8% tax is 27% off"), always give other answers.
+- *The amount before the change* (a sale, a rent rise, a price rise).
+  Divide by 60% or 110%; the classic wrong method, putting the percent
+  back onto the new amount, misses by before x p^2 / 10000.
+- *A percent of a percent* (bus riders, pet owners, apple trees). The
+  second percent is of the first group: its own sentence, led by that
+  group, in bold ("Of the students who ride the bus, ..."), and (a) and
+  (b) asked separately, (b) naming the whole again.
+- *Two parts, one overall percent* (a quiz then a unit test; free
+  throws). The rule -- one percent of everything, counted together --
+  opens the problem, in bold, and the total is named. Averaging the two
+  percents is the trap.
+
+**By hand, which shaped the numbers.** Division is the hard part: a 4%
+rent rise means dividing by 1.04, long division by 104. So every divisor
+is one or two digits once the decimal point moves (0.6, 1.1), or 0.75
+and 1.25 (3/4, 5/4); rent rises only 10%, and so is the rarest kind.
+Tax is a whole percent (5-8%), discounts at most two digits. A whole
+that students divide by is a round hundred (84 / 800 is 0.84 / 8). For
+comparison the stock problem asks for things like 47.3% of $812.56, a
+five-digit by three-digit multiplication; left as it was (roadmap).
+
+**No wrong method may land on the right answer, or round to it.** Each
+type re-draws until the usual mistake misses clearly: by at least $1 for
+an amount (a 1%-of-the-answer rule was tried first and shut out every
+realistic small percent), one point for a percent, one question for a
+count. Found this way: 25% then 20% is 5% overall, and 25 - 20 is 5 too;
+dividing a 5% change by the new count gives 4.76%, which rounds to 5%.
+Every key's numbers are exact except the tax, rounded to the cent as the
+problem says.
+
+**What was run.** `generate -r -a 1000 -o D4 --remote
+https://jslyemath.github.io/mat-106-checkit`, twice (below). D4 had
+never been printed in MAT 106 (`checkit-printit record skills`), so no
+printed paper or reprint depends on its old seeds; the old
+`assets/D4/generated/` was backed up first anyway, being gitignored.
+
+**Found in the browser, after the first regeneration:** the sale key
+read "5.904 ~ 5.9" -- the number formatter drops trailing zeros, right
+everywhere but a rounded amount of money. Fixed to two decimals, with
+"On the first group" in the free-throw key made "On the first 60 free
+throws". Regenerated: all 1000 problems identical to the first run (the
+fix draws nothing), and only 119 keys changed -- 10 sale keys whose tax
+ends in 0, 109 free-throw keys.
+
+**Verified, not assumed:**
+
+- *The sweep*, on the bank's own generator.py (exec its source with
+  `BaseGenerator = object`): per type, 3000 draws of its numbers --
+  exact cents, the hand-work limits, every wrong method clear of the
+  answer; then 5000 calls of generate(), every problem and key parsing
+  as XML inside a <p>, each of the five types 966-1035 times.
+- *Watched failing:* five breaks, each made in memory and each caught by
+  its own check -- rent up 8%, a 6.5% tax, and the three wrong-method
+  guards removed.
+- *Only D4 changed:* every outcome's seeds.json hashed before and after;
+  29 identical. The published bank.json compared outcome by outcome: D4
+  alone differs, and 400..999 carry no data, as intended.
+- `checkit check`: no findings. The students' 50 versions hold all five
+  types, 7 to 11 each.
+- *Looked at*: the rebuilt docs/ served locally, one version of each
+  type opened, keys shown. Emphasis prints bold and shows in italics on
+  the site (`<em>`, the browser's default).
+- *Live*: after the Pages build, the published bank.json was compared
+  byte for byte with the build.
+
+**Noticed, not changed** (roadmap): the stock problem's full stop after
+a percent wraps alone onto the next line, and it says "his phone" then
+"their investment".
+
 ## printit's map, as it stood before 2026-11-17
 
 `checkit-printit/CLAUDE.md` was 2,171 lines and loaded into every printit
