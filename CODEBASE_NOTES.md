@@ -22613,6 +22613,75 @@ counts only: 17 papers, 14 with more than one skill, all 17 in bank
 order. A second run of that probe was refused by the name masking: the
 next section.
 
+## A seat invented a second student (2026-11-29)
+
+Found by the real-data check of the section above, and made worse by it.
+
+**What happened.** The first preview of MAT 106's newest job passed. The
+second was refused by the name masking -- "one row matches 2 people
+already in the vault" -- and so was every read of MAT 106's roster after
+it. Masking is meant to learn: reading a file under
+`CHECKIT_PRINTIT_MASK_NAMES` teaches the course's vault everybody in it,
+and a preview, which writes no folder and no record, still writes the
+vault. The first preview's read of the seating chart had added 38
+entries, p46 to p83, each with a name and no id or address. On the next
+read, each roster row matched its own entry by id and one of those by
+name. It failed closed, as designed: nothing was printed, but the course
+could not be read under masking at all.
+
+**Why the chart invented them.** A seat holds a bare name, so
+`privacy.saw_names` could only `resolve({"full": name})`, and a bare
+name is matched against the name an entry was first taught. 42 of the 45
+entries had **no name**. The vault was created on 2026-11-08 by masking
+the gradebook export, which has ids and addresses and no name column
+(the `GRADES` fixture in `test_vault.py` is shaped after it); the roster
+later found those students by id, and recorded their spellings for
+masking, but `_absorb` fills only ids and addresses, so the entries
+stayed nameless. One more seat, a three-word name, would have been
+invented even in a healthy vault: a bare name is split into a first and
+a last word.
+
+**A wrong turn, recorded so it is not taken again.** The probes compared
+each entry's name with Demo's roster and reported all 42 as "a Demo
+student". They were blank, and one of Demo's eight students has blank
+first and last fields, so blank matched blank. Demo was never involved:
+it shares no id or address with MAT 106. Counting how many *distinct*
+names the 42 held (one) is what gave it away. A comparison that reports a
+match should be checked for the empty value matching the empty value.
+
+**Ruled out**, counts only: pseudonyms in the roster or in the vault's
+real names (none); swapped first and last (none); names differing only in
+case or accents (none); a scrambled id-to-entry map (each address
+resembled the roster's name, not the entry's).
+
+**The fixes** (DESIGN 29). `saw_names` first asks `Vault.holders_of` who
+has been masked under that exact spelling: one holder is the seat; two
+is refused in a sentence of tags; none resolves as before. And `_absorb`
+gives a nameless entry the first name a file offers, replacing nothing.
+Tests: a renamed student's seat, a spelling two people hold, a stranger's
+seat (`test_privacy.py`); a nameless entry filled, surviving a save, and a
+recorded name never replaced (`test_vault.py`). Each new test that should
+fail failed first; with `holders_of` finding nobody, both seat tests
+failed again. 299 tests across every masking file pass.
+
+**The repair**, at his choice ("Repair all"). The vault was copied byte
+for byte to `~/CheckItPrintIt/vault-backups/` first. A script asserted
+every precondition before changing anything -- the 38 had no id and no
+address and held only seat spellings; every roster row had exactly one
+entry by id, and that entry held the row's roster name -- then removed
+the 38 and gave the 42 nameless entries their roster names. No fake was
+touched, so every pseudonym already issued means the same student. It
+saved a trial copy, read it back and checked it: every roster row and
+every seat resolves to its own student. Then it wrote the vault. Two
+previews under masking afterwards: neither refused, the vault still 45.
+Every student's printed name, filed name and id masks with nothing real
+left (45 of 45) and unmasks back exactly with MAT 106's vault (45 of 45).
+
+**Still open** (roadmap): through `privacy.mask`, which runs every vault
+in turn, 44 of 45 unmask exactly. One MAT 106 pseudonym is the name of a
+Demo student, so Demo's vault masks it again. That predates tonight --
+the fakes were not changed -- and nothing real shows.
+
 ## printit's map, as it stood before 2026-11-17
 
 `checkit-printit/CLAUDE.md` was 2,171 lines and loaded into every printit

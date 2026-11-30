@@ -50,6 +50,14 @@ References: `DESIGN n.n` is a section of `checkit-printit/DESIGN.md`;
   room, so the columns to its right move under the pointer (Print's Sec
   moved 11px on 2026-11-28). The reset no longer does (notes, "The
   roadmap, worked through").
+- **One course's pseudonym can be another vault's real value.**
+  `privacy.mask` runs every vault in turn, and Demo's invented students
+  are drawn from the same pool of names as every vault's fakes. One MAT
+  106 pseudonym is a Demo student's name, so Demo's vault masks it a
+  second time and `vault unmask -c "MAT 106"` gives back a Demo
+  pseudonym in that spot (counted 2026-11-29). Nothing real shows; one
+  name unmasks wrongly. Fix in `_invent`'s choice, across vaults (notes,
+  "A seat invented a second student").
 - **`drop_columns` pads a line above the header** with empty cells when a
   file with a preamble is trimmed for import. Nothing reads that line.
 - **`checkit check` reads a field inside a `{{#list}}` section as a
@@ -108,6 +116,12 @@ Newest first. Older work is in the notes; search them by date.
 - **2026-11-29** -- a paper's skills print in bank order (R1 and R2 were
   landing wherever "add for everyone" put them). DESIGN 28; notes, "A
   paper's skills print in bank order".
+
+- **2026-11-29** -- a seat no longer invents a second student: a bare
+  name is whoever the vault already masked under it, and a nameless
+  entry (taught by a gradebook export) takes the first name a file
+  gives. MAT 106's vault repaired. DESIGN 29; notes, "A seat invented a
+  second student".
 
 - **2026-11-28** -- a job folder belongs to its course (was 18): new jobs
   are written under `courses/<name>/jobs/`, and an old run's job is read
