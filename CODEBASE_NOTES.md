@@ -22570,6 +22570,49 @@ publication.toml in ...\courses\Demo\jobs\Checkpoint B 2026-11-02 and in
 1956 printit tests, 220 checkit, audit and docs clean. The first full
 run of the day with no masking test failing.
 
+## A paper's skills print in bank order (2026-11-29)
+
+He saw R1 and R2 printing in odd places in a student's stack, not at the
+top, and asked whether it was a bug or an oversight: "The order should
+always be dictated by the order of the bank."
+
+**An oversight.** Nothing ever put a paper's skills in order.
+`roster.paper_skills` collects them -- the student's own (an answer or an
+override, as written), else the no-choice default, then each
+Add-for-everyone skill appended -- and `build_handouts` printed that list
+as it stood. R1 and R2 are added for everyone, so they came last; a
+student whose answers were in another order got another stack. Only the
+answer keys were sorted (`key_versions`). No DESIGN section ever said a
+paper keeps its collected order, and three tests pinned it anyway
+(`["SU", "AD"]` where the bank is AD, SU) because that is what the code
+did.
+
+**The fix** (printit DESIGN 28): `assemble.in_bank_order`, one function,
+applied where a paper is made -- `build_handouts` and `build_spares` --
+and now used by `key_versions` too, so keys and papers cannot drift.
+Everything after reads `Handout.versions` (`main.tex`, the page index,
+the record, the report), so nothing downstream sorts again. `order` is a
+required keyword on both builders, so a new caller cannot leave it out
+and quietly get the old order; a slug missing from it is refused, not
+put last. The draw is untouched (`choose_seeds` already walks the bank in
+order), so a run seed deals the same papers, now stacked differently.
+
+Not changed: the Print tab's skills column groups a paper's chips by
+whose they are (the student's, then everyone's). That says where each
+skill came from, not the stack, and is left as it is.
+
+**Verified.** Four new tests (`TestABankOrderStack`): Add for everyone
+on a student's own skill, an override written out of order, a spare,
+and that `order` is required. The first two read the order out of the
+`main.tex` the build wrote, not out of the report. All four failed
+before the fix; the three old tests were corrected to bank order. With
+the sort turned into a no-op, every order test failed, the old key test
+included, and the file was restored byte for byte. Suite: 1960 passed.
+On real data, a preview of the newest MAT 106 job (writes nothing),
+counts only: 17 papers, 14 with more than one skill, all 17 in bank
+order. A second run of that probe was refused by the name masking: the
+next section.
+
 ## printit's map, as it stood before 2026-11-17
 
 `checkit-printit/CLAUDE.md` was 2,171 lines and loaded into every printit

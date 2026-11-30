@@ -105,6 +105,10 @@ Each is his call, and each was parked for a reason (DESIGN 13.8).
 
 Newest first. Older work is in the notes; search them by date.
 
+- **2026-11-29** -- a paper's skills print in bank order (R1 and R2 were
+  landing wherever "add for everyone" put them). DESIGN 28; notes, "A
+  paper's skills print in bank order".
+
 - **2026-11-28** -- a job folder belongs to its course (was 18): new jobs
   are written under `courses/<name>/jobs/`, and an old run's job is read
   from the shared folder only if it names this course or none. Nothing
