@@ -16,10 +16,9 @@ References: `DESIGN n.n` is a section of `checkit-printit/DESIGN.md`;
 | 1 | **One real gradebook round-trip.** The export is built, rewritten against his own `apply_to_brightspace.py`, audited against the record, and byte-identical to the old CLI path on his 11-13 exports. What it has never had is an upload and a re-download to compare | printit | DESIGN 14.6, 18 | him, at the next grading |
 | 2 | **A second, independent plan** for the export, as his script has. `verify_export` and the audit catch a stray or unbacked write, not a wrong plan written faithfully | printit | DESIGN 18 | nothing; only worth it if the export ever runs unattended |
 | 3 | **Read marks in, one way**, to seed a record from an existing gradebook | printit | DESIGN 18 | a decision: what a mark with no printed paper behind it looks like on Progress |
-| 15 | **Email students their results and pages** from Prior assessments. Built 2026-11-19 and committed 2026-11-20; the first live send, on `Demo` the same day, reached both inboxes. Tested end to end, from a scanned stack to each email, since 2026-12-01; that found two ways an email lost pages, both fixed. Left: his eye on the mail glyph; the borrowed "DELETE ME - printit email test" form, to be trashed in Drive if it is still there | printit | DESIGN 21; notes, "Emailing students their papers" and "Scanned to emailed, in one test" | **him** |
+| 15 | **Email students their results and pages** from Prior assessments. Built 2026-11-19 and committed 2026-11-20; the first live send, on `Demo` the same day, reached both inboxes. Tested end to end, from a scanned stack to each email, since 2026-12-01; that found two ways an email lost pages, both fixed. Left: his eye on the mail glyph (the borrowed test form he trashed 2026-12-01) | printit | DESIGN 21; notes, "Emailing students their papers" and "Scanned to emailed, in one test" | **him** |
 | 16 | **Preferred first and last names; First and Last on the Roster.** Built, checked and committed 2026-11-20. MAT 106's First and Last were filled by a one-time split at his request, with no printed name changed. Left: his look at the Roster, including the one compound surname, which went whole into Last | printit | DESIGN 22; notes, "Preferred names, and the registrar's in two columns" | **his eye** |
 | 17 | **The Print job tab, rebuilt.** Built 2026-11-27, looked at by him four times since (each look in the notes), committed 2026-11-28. Left: the new glyphs at their real size | printit | DESIGN 23; notes, "The Print job tab, redesigned" | **his eye** |
-| 18 | **A second sheet is a paper of its own on Scans.** A skill that runs to two sheets (mat-106's FCP) lists the second as a row of its own, with nothing read and no suggestion; Save waits until it is marked, and that mark is saved as the skill's result -- over the first sheet's when it comes later in the list, and that order is the scan's. Proposed: no row for a continuation sheet, since its pages already go to whoever the first sheet was decided to be | printit | notes, "Scanned to emailed, in one test" | a decision: what to show when only the second sheet came back |
 | 5 | **The Settings tab's boilerplate editor.** A form can be created or attached from the app; editing its fixed text cannot | printit | DESIGN 12.6 (stage 8h) | nothing |
 | 6 | **Make the four renderers agree.** The student page (Svelte) and `html.xsl` / `latex.xsl` / `pretext.xsl` differ on: a knowl with both content and parts; several outtros (print keeps the first); an element inside `<m>` (the stylesheets keep the first text only); `<em>` in a title. Proposed ruling: show everything, everywhere. Touches upstream code and what students see, and the student page has no JS tests, so it is checked in a browser. `checkit check` now reports every case (`dropped`, `nested-in-m`); mat-106 hits none | platform | notes, "The renderer check" | **his ruling on each case** |
 | 7 | **A corpus of real, masked crops** for the scan thresholds, so a change to one is checked against every stack so far rather than the latest | printit | notes, "The whole codebase, read by a different model" | masked crops from a second stack |
@@ -65,6 +64,11 @@ References: `DESIGN n.n` is a section of `checkit-printit/DESIGN.md`;
   47.3% of $812.56, heavier than the four types beside it. His to say
   whether the numbers are meant to be that heavy (notes, "D4: four more
   problem types").
+- **A stack read again shows its sheets matched by hand as unmatched
+  again**, with their papers' missing-page warnings, though the record
+  keeps where they went (`scan_corrections`); matching them again is
+  harmless. The read could restore them as it restores a re-match
+  (notes, "A paper of several sheets is one row on Scans").
 - **A page that overflows onto a second sheet prints a grading box
   there** unless its template sets `\thispagestyle{skillcontinued}`, and
   Scans then suggests "Not yet" for that sheet. Only FCP starts a second
@@ -132,6 +136,13 @@ Each is his call, and each was parked for a reason (DESIGN 13.8).
 ## Done
 
 Newest first. Older work is in the notes; search them by date.
+
+- **2026-12-01** -- a paper of several sheets is one row on Scans
+  (DESIGN 31): a missing sheet is a warning, a paper without its first
+  sheet shows the next, a sheet matched by hand joins its paper, and the
+  viewer scrolls through every page, on Scans and Progress. Found on the
+  way: a lost second sheet was recorded, and would have been emailed, as
+  absent. Notes, "A paper of several sheets is one row on Scans".
 
 - **2026-12-01** -- scanning to emailing tested as one chain
   (`tests/test_mail_from_scan.py`): a real build, a copier's stack,

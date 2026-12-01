@@ -22939,6 +22939,107 @@ computer slept overnight in the middle of it.
 `saveScans` shapes them, not clicked), and Google, which the live send
 of 2026-11-20 covers once.
 
+## A paper of several sheets is one row on Scans (2026-12-01)
+
+**His words:** for roadmap item 18, the small picture on Scans and on
+Progress may be the first page, but the viewer opened from it must show
+every page the student wrote; a page of a multi-sheet paper that did not
+come back is a warning in the table, and when it is the first page the
+picture is the next page that did; a sheet of such a paper matched by
+hand leaves the unplaced table and goes where it belongs. He preferred
+scrolling to stepping between pages if it was not hard. It was the
+easier of the two: the viewer's box already scrolled inside one page,
+so the second page goes under the first. Stepping would have needed
+buttons, keys and a "1 of 2". Agreed and written down first as DESIGN 31.
+
+**Found first, by a probe on the end-to-end test's chain:** a second
+sheet that did not come back was an absentee row of its own, with
+"absent" already chosen, and absentee rows come after scanned ones. With
+Sable's second AD sheet left out of the stack, her first sheet marked
+passed, the record said **absent** -- and that is what her email would
+have said. Ruled out: a guard in `save_attempts` (there is none; it
+upserts in list order).
+
+**What was wrong, all of it:**
+
+- `_review_rows` made a row of every sheet, so a second sheet was a
+  paper with nothing read; Save waited on it and its mark was saved over
+  the first sheet's by the same `ON CONFLICT`.
+- `Batch.missing` lists sheets, and `_Pile.missing` passed them on, so a
+  lost second sheet was an absentee (above).
+- A hand match pushed a row of its own for a paper that always had one
+  already: the match offers only students with a row for that skill. The
+  two clashed, and the later was saved over the earlier.
+- The viewer showed one page; Progress picked its picture by stack
+  order, which can be a second sheet.
+
+**What changed** (printit):
+
+- `_papers_gone`: absentees by paper, from `Batch.missing` through the
+  index (`first_page_of`, `pages_of_paper`). `_Pile.missing` and
+  `held_back` both count from it, so the table and the job cards agree.
+- `_review_rows` groups sheets by their paper's first page. A row carries
+  `pages` (every printed page in order, each with where it was found,
+  two places for a double feed, none when lost), `lost`, and `look`: the
+  first sheet that came back, drawn small, when the box's sheet did not.
+  Such a row has no reading, no suggestion, and `sure` None. The reader
+  keeps that small picture for sheets without a box only (`read_page`).
+- A hand match joins its paper (`applyMatchTo`): it fills the one page
+  the paper is short of, or the panel asks which when it is short of
+  more; a paper with every page refuses, in a toast. An absent paper
+  becomes scanned and loses its "absent". The row counts as unsaved
+  (`pagesMoved`) even if its mark is the saved one.
+- The save carries `joined` (file, page, printed page) on the paper's
+  decision. `api_scan_save` refuses a sheet that placed itself, a page
+  the paper has not got or that came back, and one sheet twice -- and
+  now refuses any decision about a paper the read does not have, rather
+  than dropping it: that drop is how hand matches were once written
+  nowhere. The `byHand` path and this morning's `scan` field are gone.
+- `_note_pages` stores a joined sheet as its printed page, and
+  `scan_corrections` gives `run_page` back too, so a later save keeps it
+  in place. Without that, a later save stored it with no page and the
+  next email put it before page 1.
+- The viewer is `openPages`, one function for Scans and Progress; every
+  picture on a row opens it through `opensPaper`. A page that did not
+  come back is a line in its place. `rowFlag` is the one warning glyph on
+  a row, the clash flag's included (`clashflag` is gone).
+- Progress: `history` picks its picture in printed order, and
+  `api_progress_cell` gives each paper its `pages` (`scan_pages_of`,
+  `_paper_pages`).
+
+**Verified, not assumed:**
+
+- Rows, absentees, the save's checks: `tests/test_paper_of_sheets.py`
+  and seven save tests in `test_attempts.py`, all watched failing on the
+  old code with the source stashed -- seven rows instead of four, two
+  rows for one paper, four absentees instead of one -- and the files put
+  back by hash.
+- The end-to-end test (`test_mail_from_scan.py`) now loses Rune's first
+  AD sheet (Quill wrote on it, and it is re-matched to him), loses
+  Sable's second, and smudges Tee's second as well as Quill's one-sheet
+  SU; Vetch's whole paper is absent. New tests: one row per paper; which
+  pages each short paper lacks; the paper without its box marked by
+  looking; no sheet saved over its paper (every result is the paper's
+  mark); every stored page is the printed page it is, after both saves.
+  The plan now warns of Quill's and Sable's short AD, and of nothing else.
+- *Thirteen breaks*, each made by anchor in a script, the end-to-end test run, and the file put back and checked by hash: absentees by sheet again; a second sheet a row of its own again; a sheet matched by hand not put against its student; stored with no page of the paper; that page lost at a later save; no picture kept of a sheet without a box; and this morning's seven (the hand-match one re-anchored, one new: no sheet smudged). All thirteen caught. The first stops the chain at its fixture, which finds two rows for one paper, before the record test it was aimed at runs; that case is held directly by `test_paper_of_sheets.py`.
+- `tests/test_one_copy.py` holds the viewer and the flag to one copy;
+  four added copies were each caught.
+- *Live*, on a copy of Demo in a scratch home (a seating chart added, since Demo has none): FCP and N1 built by pdflatex for all eight students, the stack shuffled into two files with one FCP's second sheet lost, another's first sheet lost, a third's second sheet smudged, one N1 smudged, and one FCP's first sheet smudged with its second lost. Opened from the stored stacks by clicking: sixteen rows, one per paper; three flags, each naming its page; the paper without its first sheet showing its second, small, with no dial and no mark. The viewer scrolled by the mouse wheel from page 1 to page 2 of a whole FCP, whose two pages came from different files, and showed "Page 1 did not come back" above the second sheet where that was the case. Matching by hand: a paper with every page refused in a sentence; the third step asked which page for the FCP short of both; each sheet left Other pages and its paper's warning followed; an absent paper became one waiting for a mark. Saved: a probe printing only roles and true/false found every one of the twenty sheets that came back stored as its own printed page against its own student, the three matched by hand included, and the paper short of its second sheet recorded with its mark, not as absent. On Progress the paper without its first sheet showed its second as the thumbnail and opened with the gap above it; a paper whose second sheet was matched by hand opened with both pages in order. No console or server errors.
+- `tools/check.py`: all clear -- printit 2060 tests, audit 0, docs 0, checkit 220.
+
+**Also fixed, seen in the live check:** "Match to..." opened its panel
+out of sight -- the panel sits above the Papers table and the button is
+in the table below, and its first step has no field to focus, which is
+what brings the re-match panel into view. `openMatchTo` now scrolls it
+into view; clicked again after the fix, it was at the top of the window.
+
+**Not covered:** a join cannot be undone before saving except by Start
+over. And a stack read again brings its smudged sheets back to the
+unplaced table, and their papers' warnings with them: the save kept
+their place (the live check's probe), but the read does not yet show
+them as matched. On the roadmap.
+
 ## printit's map, as it stood before 2026-11-17
 
 `checkit-printit/CLAUDE.md` was 2,171 lines and loaded into every printit
