@@ -64,11 +64,11 @@ References: `DESIGN n.n` is a section of `checkit-printit/DESIGN.md`;
   47.3% of $812.56, heavier than the four types beside it. His to say
   whether the numbers are meant to be that heavy (notes, "D4: four more
   problem types").
-- **A stack read again shows its sheets matched by hand as unmatched
-  again**, with their papers' missing-page warnings, though the record
-  keeps where they went (`scan_corrections`); matching them again is
-  harmless. The read could restore them as it restores a re-match
-  (notes, "A paper of several sheets is one row on Scans").
+- **A paper saved as absent is not offered for a sheet matched by hand**
+  when the stack is read again: a settled paper is not asked about, and
+  the match offers only papers in the table. Mark it on Progress, or
+  match the sheet before saving the absence (notes, "Matched by hand,
+  kept on a re-read and undoable").
 - **A page that overflows onto a second sheet prints a grading box
   there** unless its template sets `\thispagestyle{skillcontinued}`, and
   Scans then suggests "Not yet" for that sheet. Only FCP starts a second
@@ -136,6 +136,11 @@ Each is his call, and each was parked for a reason (DESIGN 13.8).
 ## Done
 
 Newest first. Older work is in the notes; search them by date.
+
+- **2026-12-01** -- sheets matched by hand survive a re-read and can
+  be unmatched (DESIGN 31.6, 31.7); the server no longer remembers a
+  stack's old corrections over the record's. Notes, "Matched by hand,
+  kept on a re-read and undoable".
 
 - **2026-12-01** -- a paper of several sheets is one row on Scans
   (DESIGN 31): a missing sheet is a warning, a paper without its first

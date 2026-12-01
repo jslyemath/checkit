@@ -23040,6 +23040,95 @@ unplaced table, and their papers' warnings with them: the save kept
 their place (the live check's probe), but the read does not yet show
 them as matched. On the roadmap.
 
+## Matched by hand, kept on a re-read and undoable (2026-12-01)
+
+**His words:** "Take care of what you can" of the two gaps left in
+DESIGN 31.5. Both are closed; DESIGN 31.6 is the agreed design, 31.7 the
+build. He also asked whether emailing students their scanned pages with
+the templated email is ready (below).
+
+**A stack read again keeps its sheets matched by hand.**
+`_restore_hand_matches` runs first in `_batch_json`: a sheet no code
+placed, that an earlier save stored as a printed page of somebody's
+paper (`scan_corrections`, which carries the page since this morning),
+stands in the batch as placed at that page. So the job card, the table,
+the absentees and Other pages all see it where he put it. Each such
+sheet's place carries `byHand`, its read status and its picture. A
+record with no printed page, a run or page that has gone, or a skill
+that is not the page's leaves the sheet in Other pages.
+
+**A sheet matched by hand can be unmatched.** In the viewer from Scans
+(`openRowPages`), a page matched by hand is captioned so, with an
+Unmatch button (`button.act`, the app's quiet button). `unmatchSheet`
+empties the page, puts the sheet back in Other pages as it was read,
+and makes a paper with nothing left absent, as a read would. The save
+carries it as `released`; `_note_pages` stores it against nobody rather
+than restore the earlier save's answer, and a match elsewhere in the
+same save wins. `joined_to` accepts a page held by a restored sheet
+when that sheet is this one or is being released. A placed sheet
+cannot be released.
+
+**Found live, and fixed: an unmatch undone by the server's memory.**
+After unmatching and saving, "Open again" without Start over put both
+sheets straight back. The record was right (a probe showed them stored
+against nobody); `Scanning` merged each read's corrections into the
+last read's, and a sheet the record now answers with nothing kept its
+old entry. A file read again now replaces its own corrections, as
+`_joined` replaces its sheets. The end-to-end test had missed it
+because it pressed Start over first; it now unmatches Tee's second AD
+sheet and opens the stack again without it, and that test failed with
+the old merge put back.
+
+**Verified:**
+
+- Read and save tests (`test_paper_of_sheets.py`, `test_attempts.py`),
+  five of them watched failing on the committed code for the reasons
+  they name; the rest guard the edges and pass on both.
+- The end-to-end test opens the stack again after both sends and finds
+  every paper against its student and every sheet in its own page, the
+  two matched by hand marked so, and nothing in Other pages but the
+  blank; then the unmatch above.
+- Four breaks: no restore, no `byHand` mark, `released` ignored, the
+  merge put back. Each caught; the file put back by hash. The first two
+  stop the chain at its fixture, at the assertion that the read marked
+  the sheet as by hand.
+- Live on the scratch copy of Demo, every control clicked: the three
+  saved hand matches came back in their papers; Unmatch on Cedar's
+  second FCP sheet and on Elm's only N1 sheet; saved; a probe found both
+  stored against nobody, Elm's N1 absent with no page, Hazel's match
+  kept; then match, save, Open again, Unmatch, save, Open again in one
+  session, with the sheet back in Other pages at the end.
+- `tools/check.py`: all clear -- printit 2071 tests, audit 0, docs 0, checkit 220.
+
+**Seen, not changed:** a paper saved as absent is not offered for a
+sheet matched by hand on a later read: a settled paper is not asked
+about again (`_Pile`), and the match offers only papers in the table.
+Roadmap, small. Also one `ConnectionAbortedError` in the server log, a
+request the page had abandoned.
+
+**Emailing, his question.** Each student gets one email: the saved
+template filled in for them, with a PDF of their own scanned pages in
+printed order, the "?" skills' left out. The chain is tested end to end
+and the live send of 2026-11-20 delivered. MAT 106's form script
+reports version 1 (a read-only `ping`, 2026-12-01), so the first real
+send waits on him: Settings, Update the script, and the permission
+granted once. Left as he chose it.
+
+**And his follow-up: a mark changed after the scan, before the email.**
+Send builds every email from the record when it is pressed (`Mailing.
+start` -> `_email_inputs` -> `mailing.plan` -> `attempts_in`); nothing
+is carried over from the scan. So a mark changed on Scans and saved, or
+changed on Progress, is the one emailed; a change on Scans not yet
+saved is not, and the bar says "not saved". After a send, a changed
+mark makes that student due again and Send emails them alone. The
+Scans half was already tested (the settled "?"); the Progress half is
+now: the end-to-end test changes Rune's SU on Progress through
+`api_progress_set` and sends, and Rune alone gets an email saying "Not
+yet" with all his pages. Watched failing with the Progress save
+writing the old mark back: nobody was due and Send refused, which stops
+the chain at its fixture. Added after the suite run below and run on
+its own: 17 passed.
+
 ## printit's map, as it stood before 2026-11-17
 
 `checkit-printit/CLAUDE.md` was 2,171 lines and loaded into every printit
