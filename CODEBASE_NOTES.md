@@ -22822,6 +22822,123 @@ ends in 0, 109 free-throw keys.
 a percent wraps alone onto the next line, and it says "his phone" then
 "their investment".
 
+## Scanned to emailed, in one test (2026-12-01)
+
+**His question:** the best way to test that scanning, grading, and
+sending each student their feedback in a templated email works, and
+reaches the right student. Answered: one automated test that runs the
+links together, and a live send only for what that test fakes, which is
+Google. He asked for the test, and for roadmap item 15 to be brought up
+to date: its "first live send" had happened on 2026-11-20.
+
+**Why a new test.** Every link already had tests (`test_scans.py`,
+`test_mailing.py`), but each started from input written by hand: record
+rows typed in, pages told apart by made-up widths. A fault where one
+link hands its answer to the next passes all of them.
+
+**What it runs** (`tests/test_mail_from_scan.py`, one module fixture,
+30 to 90 seconds):
+
+- a real build through `runner.run`: five invented students, skills AD
+  and SU, AD on two sheets, broken the way mat-106's FCP breaks
+  (`\newpage`, then `\thispagestyle{skillcontinued}`);
+- the stack as a copier returns it (`scanned_images` from
+  `test_scans.py`): shuffled, split into two files, a blank, one sheet
+  with its footer painted out; one student's AD and another's whole
+  paper never came back;
+- Scans through its own handlers: `api_scan_start` with the files as
+  the file picker sends them, then `api_scan_save` with decisions shaped
+  as `saveScans` in app.js shapes them -- two AD papers swapped and
+  re-matched, a "?", the absences, the painted-out sheet matched by hand
+  as `applyMatchTo` does;
+- the template saved through Settings' `api_email_template_save`, and
+  the send through `api_email_send`;
+- then the "?" settled and saved -- one row, because the page sends only
+  the rows changed since the last save -- and the send pressed again.
+
+Google is replaced at `urllib.request.urlopen`, which `form.call` looks
+up on every call. Replacing `form.call` itself would not have reached
+the send: `mailing.send` binds it as a default argument when the module
+loads. The stand-in checks the URL and the secret on every request, and
+the form's address is at `example.invalid`, so an unreplaced call would
+reach nobody. No mail was sent.
+
+**How it judges: by what a student checks on opening the email -- is
+this my paper?** Each attached page is drawn small and matched to the
+stored scan page it was cut from. The test knows which printed page it
+rendered that image from, and reads the name and skill on that page as
+text from `main.pdf`. A continuation sheet prints no skill code, so it
+is matched to its first sheet by name and version number, which is what
+`skillcontinued` keeps them for. The emails expected are worked out from
+what happened to the papers, never from the record.
+
+**Found: a later save took every other page out of the emails.**
+`record.note_scan_pages` replaces all of a stack's page rows, and
+`_note_pages` filled them only from the decisions in the save at hand.
+The page sends only the rows changed since the last save
+(`unsavedReview`), so settling one "?" left every other page of the
+stack with nobody on it. In the test, after Sable's "?" was settled:
+Quill, Rune and Tee showed "no scanned pages", and Sable's second email
+carried her SU page without her two AD sheets. **Fixed:** a page this
+save says nothing about keeps what an earlier save of the stack
+recorded (`record.scan_corrections`, which Scans already reads to put a
+re-opened stack back as he left it).
+
+**Found: a sheet matched by hand never reached the email, and nothing
+said so.** Its decision is saved with no page in the job, and
+`_note_pages` found pages only by (run, page), so the sheet was stored
+with nobody on it. `mailing._page_warning` skips a result with no page,
+so a student with other pages got an email short of that sheet and no
+warning. In the test, Quill's email had his AD sheets and not the SU
+sheet he was matched to by hand. **Fixed:** the hand-matched row carries
+the sheet's place in the stack (`scan`: file and page), and `_note_pages`
+gives that sheet to the student by it.
+
+Both were watched failing before their fix (two tests each), for exactly
+the reason above, and pass after.
+
+**Found, not changed: a second sheet is a paper of its own on Scans.**
+`_review_rows` makes a row of every placed sheet that is not a key, so a
+continuation sheet comes up as a paper with nothing read and no
+suggestion. Save waits until it is marked, and its mark is saved as the
+skill's result through the same `ON CONFLICT` as the first sheet's: the
+later of the two in the list wins, and between two sheets of one paper
+that order is the scan's. In the test, Rune's second sheet came after
+his first, so marking his first sheet passed and his second anything
+else would have recorded the second. This contradicts `printit.sty`
+("one skill should be ticked once") and `_note_pages`' own rule that
+later sheets belong to whoever the first sheet was decided to be.
+Changing it changes the Scans tab, and has an open case (only the
+second sheet came back), so it is on the roadmap for him. The test marks
+a second sheet the way its paper is marked, which holds either way.
+
+**Also seen:** a template that runs onto a second page without
+`\thispagestyle{skillcontinued}` prints a grading box there too, and
+Scans reads that sheet as "empty" and suggests "Not yet" -- the test's
+first build did exactly that. In mat-106 only FCP starts a second sheet,
+and it sets the style.
+
+**Verified, not assumed:**
+
+- *Seven breaks*, each made by anchor in a script, the test run, and the
+  file put back and checked by hash: a re-match ignored on save; the
+  attachment taking pages by page number from the wrong scan file; a
+  left-out "?" attaching its page; the send ignoring the saved template;
+  each of the two fixes undone; the stack left in order. Each was caught
+  by the test written for it. The wrong-file break is caught only
+  because the stack is split in two and the same page number holds
+  different students' papers in each file, which the first test asserts.
+- *The premise*: the painted-out sheet and the blank are the only pages
+  that did not place, so exactly one sheet went through the hand-match.
+- `tools/check.py`: all clear -- printit 2036 tests, audit 0, docs 0, checkit 220.
+
+**A timing that was the harness:** one run reported 68,196 seconds. The
+computer slept overnight in the middle of it.
+
+**Not covered:** the front end itself (decisions are shaped as
+`saveScans` shapes them, not clicked), and Google, which the live send
+of 2026-11-20 covers once.
+
 ## printit's map, as it stood before 2026-11-17
 
 `checkit-printit/CLAUDE.md` was 2,171 lines and loaded into every printit
