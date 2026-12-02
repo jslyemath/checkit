@@ -23129,6 +23129,56 @@ writing the old mark back: nobody was due and Send refused, which stops
 the chain at its fixture. Added after the suite run below and run on
 its own: 17 passed.
 
+## The mail permission: Google refuses mail only (2026-12-01)
+
+**What he saw.** He pressed Update the script on MAT 106 (it had been
+greyed out until he signed in to Google -- the button needs clasp; it
+says nothing about why, which is offered as a small change). The email
+panel then said: the form script did not answer, "You do not have
+permission to call MailApp.getRemainingDailyQuota", grant its new
+permission on Settings. There was no grant card on Settings to use.
+
+**Why.** DESIGN 21 and `update_script` assumed that a script whose new
+permission was not granted refuses every call, push and pull included,
+so the update's closing `ping` would raise `NeedsAuthorization` and the
+card would show. Google does not work that way for this web app
+(`executeAs: USER_DEPLOYING`): it ran `ping` and refused only the call
+that needs the new scope. So the update said "updated" and "version 2",
+and nothing offered the grant. On Demo, 2026-11-20, the same button had
+worked only because that form was made after the mail permission
+existed. `update_script` had no test at all.
+
+**Fixed.** `provision.reach` -- the one check that every create, attach,
+finish and update ends in -- asks a script of the mailing version for
+its allowance (`quota`, which sends nothing) and treats a refusal as
+"needs authorizing". So Update the script ends on the grant card, and
+the card's polling (`/api/setup/finish`) waits until mail is actually
+allowed. The card gains a third note: if email is still refused after
+the permissions page, run `doPost` in the script editor and allow --
+opening the web app may not ask for a permission the rest of the script
+runs without, and the editor's Run always asks. The email panel's
+message now says to press Update the script again. The Settings hint
+and the map no longer say that pushes and pulls wait.
+
+**Told him the sure way meanwhile:** the form's three-dot menu, Apps
+Script, `doPost`, Run, Allow; the run then stops on an error about
+`postData`, which is expected (`doPost` without a request fails inside
+its own try and does nothing).
+
+**Verified:** five tests (`TestAScriptThatCanMail`): a refused `quota`
+needs authorizing; an allowed one is reached, asking `ping` then
+`quota`; a version-1 script is not asked about mail; the Settings
+button, with clasp stubbed, runs its push and deployment update and
+answers with the card; the card names the editor route. Four watched
+failing on the committed `provision.py`; the version-1 one guards and
+passes on both. `tools/check.py`: all clear -- printit 2077 tests, audit 0, docs 0, checkit 220. Not verified: whether
+Google's permissions page, opened from the card, asks for the new
+permission -- only his account can show that, which is why the editor
+route is on the card.
+
+**His running app** (`printit-mat106`, started before the fix) has the
+old code until it is restarted.
+
 ## printit's map, as it stood before 2026-11-17
 
 `checkit-printit/CLAUDE.md` was 2,171 lines and loaded into every printit

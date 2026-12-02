@@ -137,6 +137,11 @@ Each is his call, and each was parked for a reason (DESIGN 13.8).
 
 Newest first. Older work is in the notes; search them by date.
 
+- **2026-12-01** -- the mail permission: Update the script ends on the
+  grant card until mail is allowed (Google refuses `MailApp` alone, so a
+  ping had said "ready"). Notes, "The mail permission: Google refuses
+  mail only".
+
 - **2026-12-01** -- sheets matched by hand survive a re-read and can
   be unmatched (DESIGN 31.6, 31.7); the server no longer remembers a
   stack's old corrections over the record's. Notes, "Matched by hand,
