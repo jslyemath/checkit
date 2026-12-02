@@ -23179,6 +23179,56 @@ route is on the card.
 **His running app** (`printit-mat106`, started before the fix) has the
 old code until it is restarted.
 
+## Connecting to Google, calmly (2026-12-02)
+
+**His words:** make connecting to Google as seamless and professional
+as printit can; one step "literally reads as 'Error'", another is bare
+text saying he is logged in. Agreed as DESIGN 32: what printit controls
+(1-3 below), not Google's "unverified" warning, clasp's own page or the
+permission checkboxes.
+
+**What changed** (printit):
+
+1. **The script's own page.** `doGet` serves `Done.html`: "All set --
+   printit can use this form now. You can close this tab." It replaces
+   Google's "Error: Script function not found: doGet", which printit's
+   own help had called the success. It names nothing, because the web
+   app is open to anyone with its address, and needs no new permission.
+   Staged and shipped with the script (`provision.STAGED`, which the
+   packaging tests now read); `form setup` and the hand-setup message
+   say to add it.
+2. **What Google will show, before he goes.** `GRANT_STEPS`,
+   `GRANT_FALLBACK` and `SIGN_IN_STEPS` in `provision.py` replace
+   `AUTHORIZE_NOTES`; the card and the Google section list them, and the
+   terminal numbers the same lists (`prompt`, `_ensure_login`). The card
+   no longer opens Google before it is read: Continue to Google does.
+   The editor route sits behind the card's ?.
+3. **printit notices.** "I have authorised it" is gone. The card says
+   "Waiting for Google" with the app's one spinner, watches ten minutes
+   instead of two, and when that runs out says so with Check again --
+   it used to stop without a word. Success: the card goes and a toast
+   says "All set". The Google section names the account clasp is
+   signed in as (`clasp show-authorized-user`, carried on
+   `/api/google`), the wrong account having been one way the grant
+   failed to take on 2026-12-01; the paragraph about clasp moved behind
+   its ?.
+
+**Verified:** tests for the page (served by `doGet`, no template that
+could name anyone), its staging, the account read from clasp's own
+words (with an invented address) and an unreadable reply as "", the
+account and steps on `/api/google`, the steps on the card and in the
+terminal's prompt, and the steps no longer ending on an error page;
+eleven watched failing on the committed code. In the browser pane on
+Demo: the Google section signed in (one line, a tick and the account)
+and signed out (the three steps, then Continue to Google); the card and
+its timeout drawn from a stated state, because Demo has no form; the
+card's ? opened by a click. `Done.html` looked at in light and dark.
+Not seen: Google's own pages, which only his account reaches.
+`tools/check.py`: all clear -- printit 2085 tests, audit 0, docs 0, checkit 220.
+
+**For him:** MAT 106's script shows the new page after one Update the
+script; it needs no new permission, so that ends at "All set".
+
 ## printit's map, as it stood before 2026-11-17
 
 `checkit-printit/CLAUDE.md` was 2,171 lines and loaded into every printit
