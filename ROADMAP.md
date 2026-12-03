@@ -19,6 +19,8 @@ References: `DESIGN n.n` is a section of `checkit-printit/DESIGN.md`;
 | 15 | **Email students their results and pages** from Prior assessments. Built 2026-11-19 and committed 2026-11-20; the first live send, on `Demo` the same day, reached both inboxes. Tested end to end, from a scanned stack to each email, since 2026-12-01; that found two ways an email lost pages, both fixed. Left: his eye on the mail glyph (the borrowed test form he trashed 2026-12-01) | printit | DESIGN 21; notes, "Emailing students their papers" and "Scanned to emailed, in one test" | **him** |
 | 16 | **Preferred first and last names; First and Last on the Roster.** Built, checked and committed 2026-11-20. MAT 106's First and Last were filled by a one-time split at his request, with no printed name changed. Left: his look at the Roster, including the one compound surname, which went whole into Last | printit | DESIGN 22; notes, "Preferred names, and the registrar's in two columns" | **his eye** |
 | 17 | **The Print job tab, rebuilt.** Built 2026-11-27, looked at by him four times since (each look in the notes), committed 2026-11-28. Left: the new glyphs at their real size | printit | DESIGN 23; notes, "The Print job tab, redesigned" | **his eye** |
+| 19 | **The email card: fields as chips, a preview, date formats.** He picked neither mockup; what he described was built 2026-12-02: chips that insert, one pane swapping template and preview (an invented student, today, the first two skills), `assmt_title` / `assmt_date`, and `:short` `:long` `:full` `:day`. Left: his look at the card, and whether the send panel wants the chips too | printit | DESIGN 35; notes, "The email card's fields, a preview, and date formats" | **his eye** |
+| 20 | **A title and date already used.** Built 2026-12-02 as he described it: Build PDF goes to the outlined look as soon as the title and date name a run; not graded, it asks before replacing; graded, it is a blocker that points at the title. "Graded" is now one rule (flagged or marked) for build, discard and the tab; the result card scrolls into view. Left: his look, on his own window after a restart | printit | DESIGN 36; notes, "A title and date already used" | **his eye** |
 | 5 | **The Settings tab's boilerplate editor.** A form can be created or attached from the app; editing its fixed text cannot | printit | DESIGN 12.6 (stage 8h) | nothing |
 | 6 | **Make the four renderers agree.** The student page (Svelte) and `html.xsl` / `latex.xsl` / `pretext.xsl` differ on: a knowl with both content and parts; several outtros (print keeps the first); an element inside `<m>` (the stylesheets keep the first text only); `<em>` in a title. Proposed ruling: show everything, everywhere. Touches upstream code and what students see, and the student page has no JS tests, so it is checked in a browser. `checkit check` now reports every case (`dropped`, `nested-in-m`); mat-106 hits none | platform | notes, "The renderer check" | **his ruling on each case** |
 | 7 | **A corpus of real, masked crops** for the scan thresholds, so a change to one is checked against every stack so far rather than the latest | printit | notes, "The whole codebase, read by a different model" | masked crops from a second stack |
@@ -82,6 +84,18 @@ References: `DESIGN n.n` is a section of `checkit-printit/DESIGN.md`;
   pseudonym in that spot (counted 2026-11-29). Nothing real shows; one
   name unmasks wrongly. Fix in `_invent`'s choice, across vaults (notes,
   "A seat invented a second student").
+- **Tidy the home folder** (his ask, 2026-12-02; found auditing what
+  is shared between courses, notes, "One email template per course").
+  Nothing is mixed between courses; three things confuse:
+  (a) builds land in `~/CheckItPrintIt/<course>/<run>/` while the
+  course itself is `~/CheckItPrintIt/courses/<course>/`, two folders
+  named after each course; (b) `~/CheckItPrintIt/jobs/` holds the job
+  folders built before DESIGN 27 (24 on 2026-12-02), read by
+  `printjob.find_job` and `course.newest_job`, never written; (c) the
+  shared `email.toml` left behind by DESIGN 34, read only as a starting
+  point. Every move touches his real files and paths the record holds,
+  so each needs a DESIGN section and a dry run first, and nothing with
+  marks behind it is moved without its record following.
 - **`drop_columns` pads a line above the header** with empty cells when a
   file with a preamble is trimmed for import. Nothing reads that line.
 - **`checkit check` reads a field inside a `{{#list}}` section as a
@@ -90,10 +104,6 @@ References: `DESIGN n.n` is a section of `checkit-printit/DESIGN.md`;
   loop; the check should follow sections the way Mustache does.
 - **The demo bank's EX3 puts an HTML `<ul>` in an intro**, which all three
   stylesheets drop. Upstream's example; `checkit check` reports it.
-- **The pull request for Steven still advises `generate -r`** in the
-  viewer's old-bank message. The fork's source is fixed (2026-11-28); the
-  pull request is his to update, and the built viewers (`docs/demo`,
-  mat-106's site) change at their next viewer build.
 
 ## Waiting on the world, not on work
 
@@ -136,6 +146,19 @@ Each is his call, and each was parked for a reason (DESIGN 13.8).
 ## Done
 
 Newest first. Older work is in the notes; search them by date.
+
+- **2026-12-03** -- the pull request for Steven is settled: he fixed
+  the XSLT break his own way (xslt-polyfill, upstream 0.2.10), so ours
+  is not his to update. We keep our precomputed formats and do not take
+  the polyfill. Notes, "Steven's own XSLT fix".
+
+- **2026-12-02** -- one email template per course (DESIGN 34); the
+  old shared one is only a starting point. Notes, "One email template
+  per course".
+
+- **2026-12-02** -- the Print tab pulls by itself, behind a refresh
+  button; a name for papers and one for emails (DESIGN 33). Notes, "The
+  Print tab pulls by itself; two instructor names".
 
 - **2026-12-02** -- connecting to Google, calmly (DESIGN 32): the
   script ends a grant on its own "All set" page instead of Google's

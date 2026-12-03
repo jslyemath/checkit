@@ -23229,6 +23229,262 @@ Not seen: Google's own pages, which only his account reaches.
 **For him:** MAT 106's script shows the new page after one Update the
 script; it needs no new permission, so that ends at "All set".
 
+## The Print tab pulls by itself; two instructor names (2026-12-02)
+
+**What he met:** building that day's assessment, Import choices did not
+offer the day. A dry pull, printing dates and counts only, showed the
+form held 25 answers for 2026-12-02 and the record none at all: nothing
+had been pulled since DESIGN 23 moved stored answers from the roster to
+the record, and the older dates in the list were the roster's. The pull
+button was an unlabelled download arrow. **His words:** pull when the
+tab opens; make the button look like a refresh. And: his surname in the
+printed corner, his first name in emails, a field for each on Settings.
+Agreed as DESIGN 33.
+
+**What changed** (printit):
+
+1. **Opening Print job pulls**, when the course has a form, after
+   drawing from what is stored. The same `/api/print/pull` as the
+   button, never `force`. Quiet when nothing is wrong; the Pulled card
+   when it warns of something not already shown this session; "Not
+   pulled" every time it fails. One pull at a time; a pull that finishes
+   after the tab loaded again (a build) loads once more rather than
+   putting back an older payload.
+2. **The button is a refresh**: two arrows chasing round, made from
+   `reset`'s arc and head so it matches the set and cannot be taken for
+   Empty's one arrow on the same tab. It turns while any pull runs. The
+   download glyph (`pull`) is gone; the Pulled card uses the refresh.
+3. **Two names.** `professor` keeps printing in the corner, so no file
+   changes meaning. `email_name` is the email's `{{instructor}}`;
+   empty or absent, emails use `professor`, as before the key existed,
+   and the empty field shows that name greyed, following it as typed.
+   Settings: "Instructor (print)", "Instructor (email)".
+4. **Found on the way:** `save_identity` put a key missing from an old
+   file directly above `[bank]`. On Demo, whose `[bank]` has a comment
+   over it, `email_name` landed under that comment. A missing key now
+   goes after the last identity line, falling back to above `[bank]`.
+
+**Verified:** tests for the fallback (set, blank, absent from an older
+file), the key in a new course, the placement after `professor` and the
+fallback above `[bank]`, the page's field list against `IDENTITY` and an
+input for each key; the scan-to-email chain now sets the two names
+differently and every letter must sign with the email name. All nine
+watched failing (`email_name` reading `professor` only, or no fallback;
+the key out of `IDENTITY`, the template, the page's list or the page;
+the email path reading `professor`; the old insert rule; no fallback
+insert). In the browser pane on Demo: the two fields, the grey name
+following the print name as typed, Discard putting both back, and a real
+Save landing the line beside `professor`, then removed by hand so Demo's
+file is as it was. The pull on opening driven from a stated state (Demo
+has no form): the glyph turning and the button disabled while it ran,
+the new date in the dropdown, the card on the first warnings, quiet on
+the same warnings, back on a new one, "Not pulled" on a failure, a
+click always showing the card, and two asks sharing one pull. Full
+suite, 2093 tests: 2078 passed. The other 15 share one pdflatex
+compile in `test_pageindex.py`, which timed out at 300s in a run that
+took 23 minutes instead of the usual 5 -- the machine, not the code:
+that file alone then passed, 42 in 39s.
+
+**For him:** on MAT 106, opening Print job pulls today's answers by
+itself. Settings, This course: the print field keeps what it had; type
+a first name in Instructor (email).
+
+## One email template per course (2026-12-02)
+
+**What he saw:** an edit to the email template on Demo turned up in MAT
+106. **Why:** the template was one file in the home for every course --
+his answer of 2026-11-19 (DESIGN 21) -- and only the card's `?` said so,
+so it read as a course setting leaking. He had not been thinking of
+Demo as one of his courses. **His decision:** one per course. Agreed as
+DESIGN 34.
+
+**The audit he asked for** ("is there anything else bleeding
+through?"), by file name and date, no contents: every course file is
+in `courses/<course>/`; vaults are one file per course; build output is
+one folder per course; the browser keeps only view preferences (column
+widths, panels, Progress's view); and each `gui` process serves one
+course, so nothing in memory crosses either. Shared on purpose:
+`settings.toml` (labelled "This computer"), `name-guard.toml` (the
+repos), and until now `email.toml`. Three things confuse without
+mixing anything, now on the roadmap (tidy the home folder): two
+folders named after each course, the pre-DESIGN-27 `jobs/`, and the
+shared template left behind.
+
+**What changed** (printit): each course keeps `email.toml` in its
+folder; Settings and Send read the open course's. A course without one
+starts from the old shared file (else the default), which is never
+written again, so his wording is kept and nothing of his moved; the
+card says so in one line until the course's first change.
+
+**Verified:** tests that a save on one course is not another's, that it
+lands in the course and creates no shared file, that a course without
+one starts from the shared file and a save leaves that file byte for
+byte, that the course's own wins, and the Settings routes on two real
+courses. Six breaks, all caught (saves to the shared file; the course's
+file ignored; no shared starting point; the shared one read first; the
+Settings route or a send reading the wrong course). The suite's homes
+are its own (`conftest.py`), and the real shared file kept its 11:33
+timestamp throughout. In the browser pane, on a second Demo server so
+his own windows were not touched: the line shown, a real edit and Save
+writing `courses/Demo/email.toml`, the line gone, the shared file
+unchanged; a probe (source only, no text) showed MAT 106 still on the
+shared one. The test copy on Demo was then deleted. Full suite:
+2099 passed.
+
+**Also:** a mockup of the field list with values, `tools/mockups/
+fieldpreview.js`, two layouts, for him to pick from (roadmap 19).
+
+## The email card's fields, a preview, and date formats (2026-12-02)
+
+**What he asked.** A list of the fields a template can use, with what
+each is filled with and where it is changed. Two layouts were mocked
+(`tools/mockups/fieldpreview.js`): A, a table under the Body with a
+"Preview as" run and student; B, chips beside it and the email updating
+as he typed. He took neither -- "closer to B": chips on the left, and
+on the right the subject and body in a pane that swaps to a preview of
+them. Not a chosen run and student, since Prior assessments already
+previews a real send: always Alex Rivera, today, "Example Assessment",
+the bank's first two skills with the course's pass and not-pass words,
+and a note in brackets for whatever is not set up. He also wanted
+`assessment` and `date` renamed to say what they are, and a way to
+write a date differently in different places; asked whether Mustache
+had a precedent. It has none -- it is logic-less on purpose. The
+precedent is Liquid's and Mailchimp's filters; the version built is a
+closed list of named formats after a colon (`:short`, `:long`, `:full`,
+and his `:day`), so a typo is refused rather than printing a wrong
+date. DESIGN 35.
+
+**The rename does not break his saved wording.** MAT 106 is still on
+the template every course used to share, which says `{{assessment}}`.
+`load_template` turns the old tags into the new ones as it reads
+(`mailing.renamed`), and the file is left alone until the next save
+writes it the new way. Typing an old name now is refused with the new
+one in the sentence. Checked on Demo, which also reads the shared file:
+the box showed `{{assmt_title}}`, and the shared file's modified time
+did not move.
+
+**The preview is the send's code, not a copy.** `mailing.preview` builds
+an invented letter and hands it to `compose`, so the preview and a send
+cannot disagree on how a field fills. The words come from `words_for`,
+the function a send uses; when that refuses (a matching without both
+words) the preview says `[no pass word: Progress]` instead of a word
+the send would never use. With no matching, printit's own words
+appear with `[printit's word; set yours on Progress]`, because "Pass"
+alone looks like his choice.
+
+**Three things found by using it rather than reading it.**
+
+* An empty format, `{{assmt_date:}}`, was accepted as the plain date
+  -- `""` is in `DATE_FORMATS` because it *is* the plain date. A test
+  written to expect a refusal caught it; now refused.
+* The chips first rendered as empty text boxes. They use the app's
+  existing outlined chip (`button.act.chip`), whose radius and border
+  match an input's; beside the Subject box nothing told them apart.
+  Setting them in the Body's monospace face -- they are what gets
+  typed -- did, with no new piece of interface.
+* Clicking a chip with the cursor left inside a tag (after typing
+  `:day` into one) put the new field inside the old tag. It now goes
+  just after the tag. A save would have refused the result, but the
+  click should not make a refusal.
+
+**Verified.** `tests/test_mailing.py` gained the formats, the refusals,
+the read of an old template, the preview (each placeholder) and the
+route; thirteen deliberate breaks of the code, each failed a test.
+`test_one_copy.py` passes: the track is `makeTrack`, the chips the
+existing chip, the preview `pre.mailpreview`. In the browser pane, on
+Demo, with real clicks: a chip into Subject at the cursor, `:day`
+typed, Preview ("... on Wednesday"), the old `{{date}}` refused beside
+the boxes, Discard back to the saved text with the preview redrawn,
+and no `email.toml` written in Demo's folder. Demo has its own words,
+so its preview showed no placeholders; those are seen only in tests.
+
+## A title and date already used (2026-12-02)
+
+**What he saw.** He built a MAT 106 run, noticed a mistake, fixed it,
+pressed Build PDF, and nothing printed -- "I didn't see any
+notification". The saved job's modified time showed the second build
+had saved the job and written nothing after. A masked `build --preview`
+on that job gave the reason: `FolderInUse`, one paper for one student
+against one for one, not the same pair. The refusal was right -- the
+folder's index was the only record of who held the printed paper --
+but its way out ("replace that run on purpose") exists only as
+`build --replace`. He got through by discarding the first run on Prior
+assessments.
+
+**Why he saw nothing.** The result card is the first thing inside the
+table's scrolling area. With the table scrolled down, "Building" and
+"Not built" were both above the visible rows. Seen on a scratch Demo at
+800 x 420: with the table scrolled down, the first build's "Built" card
+was out of sight above the rows; after the change, the next Build
+scrolled the table up to its "Building" card. The old code was not run
+scrolled, so "this is why he saw nothing" is the likely reason, not a
+watched one.
+
+**What he asked for**, and DESIGN 36 records: a taken title and date
+turns Build to the outlined look before any click; not graded, a
+confirmation to overwrite; graded, a message to choose another name.
+Built as that, with the command line's `--replace` behind "Replace it".
+
+**Found on the way.**
+
+* **Two rules for "graded".** `discard_run` refused on the flag or on
+  marks; the build refused on marks alone, so a run marked graded by
+  hand could be built over. Now one function, `record._graded_in`.
+* **A second copy of a query, caught by a break script.** `run_state`
+  first had its own join for papers and students; the anchor for a
+  deliberate break matched twice, the script stopped, and the second
+  match was `run_detail`. `run_state` now builds on it.
+* **A stale answer.** The tab first asked only when the title or date
+  changed. A run graded on Scans meanwhile would still have offered
+  "Replace ... not graded" before the server refused. It now asks on
+  every load and at every click of Build.
+* **The name is not stripped.** "Checkpoint " with a trailing space is
+  its own run, because the build names it so; the route passes the title
+  as typed to `printjob.run_name`.
+
+**Verified.** `tests/test_print_taken.py`, 26 tests: `run_state`, the
+one rule through build and discard, the route against real builds of
+four awkward titles, and `replace` reaching the runner only for `true`.
+Eight deliberate breaks, each caught, run again after `run_state` was
+rebuilt on `run_detail`. `test_one_copy.py` and `tools/docs.py` pass;
+full suite 2144 passed, after a stand-in `_build` in `test_print_tab.py`
+was given the new `replace` argument (its one failure). In the browser
+pane, on a scratch copy of Demo with its own home folder (his
+open-after-build setting would otherwise have opened PDFs, and the build
+would have written Demo's record): the sequence in DESIGN 36.4, by
+clicking. The real Demo's folders and files were listed before and after
+and are unchanged. Nothing was built for MAT 106.
+
+## Steven's own XSLT fix (2026-12-03)
+
+**What happened.** He sent Steven the write-up of our fix for Chrome
+dropping `XSLTProcessor` (precomputed formats, 2026-08-21). Steven
+answered that he had made "a less invasive fix" instead: StevenClontz/
+checkit pull request 107, commit 8daed6a, released as 0.2.10. It adds
+the npm package `xslt-polyfill` (libxslt compiled to WebAssembly, about
+2.8 MB unpacked) and changes `main.ts` to wait for it to load before the
+app starts.
+
+**Why we do not take it.**
+
+* **It does nothing for our viewer.** Ours no longer calls
+  `XSLTProcessor` in the page: every format is computed by Python at
+  `generate` and read from the bank's files.
+* **It puts the student page behind a download that can fail.** The app
+  is started inside an `async` function with no `catch`. If the
+  WebAssembly file does not load, nothing is drawn, and nothing says why
+  -- the quiet failure the house rules forbid.
+* **It brings back transforms on the page's main thread**, which the
+  precomputed formats removed.
+
+His is the right fix for his project: small, and it touches nothing
+else. The roadmap item about our pull request still advising
+`generate -r` is closed, since he is not taking that pull request.
+
+**When 0.2.10 is merged here**, keep our `main.ts` and
+`utils/index.ts`, leave `xslt-polyfill` out of `package.json`, and pick
+a version number that sorts after 0.2.10. Not done yet; only if he asks.
+
 ## printit's map, as it stood before 2026-11-17
 
 `checkit-printit/CLAUDE.md` was 2,171 lines and loaded into every printit
