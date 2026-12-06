@@ -23816,6 +23816,37 @@ on the old stylesheet, each for the reason it names.
 The Roster's guesses 6.23 dark, 5.77 light; the rail 10.1 dark, 9.95
 light; band counts 5.05 light. Full suite 2215 passed.
 
+## One left edge in a table (DESIGN 44, 2026-12-06)
+
+**What he saw.** On Print, the band's chevron and section number "seem
+wonkily placed compared to the header and name contents".
+
+**Measured.** A cell's text starts 8px in. The band was padded 12px,
+and its chevron's stroke starts 3.25px inside its 13px box (the path
+begins at x = 6 of 24): the chevron landed 7px right of the names, the
+section number 25px. Measuring the Roster found a second fault he had
+not named, visible in his own screenshot: its names are edit boxes,
+whose 6px padding and 1px border put them 6.6px right of "Last".
+
+**Chosen.** Two layouts were drawn on Demo: A, the chevron's stroke on
+the names' edge; B, the section number on it and the chevron after. He
+chose A. The cell padding is now a token, `--cell-x`, and the band's
+padding and its sticky offset are `--band-x`, the edge less the
+chevron's inset, so the label still does not slide when the table
+scrolls (measured at scroll 0, 40 and 400 on Progress: 212.7 each
+time). Every `td input` takes back its padding and border as negative
+margin, so its text is on the edge and its outline 3px inside the
+cell.
+
+**Verified.** `tests/test_left_edge.py` holds the numbers the alignment
+depends on, including the chevron path starting at x = 6; its three
+tests failed on the old rules. Its first run also failed for its own
+reason: splitting selectors on every comma broke `:is(td, th)`. On Demo
+by clicking, heading, names and chevron on one x: Print 243.7, Progress
+212.7, the Roster 212.7 against 212.3 -- the remaining third of a pixel
+is the 1px border snapped to two-thirds at the pane's 1.5 device pixel
+ratio. Rows still 35px. Full suite 2218 passed.
+
 ## printit's map, as it stood before 2026-11-17
 
 `checkit-printit/CLAUDE.md` was 2,171 lines and loaded into every printit
