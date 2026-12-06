@@ -23485,6 +23485,337 @@ else. The roadmap item about our pull request still advising
 `utils/index.ts`, leave `xslt-polyfill` out of `package.json`, and pick
 a version number that sorts after 0.2.10. Not done yet; only if he asks.
 
+## The Print tab, his look of 2026-12-03 (DESIGN 37.1 to 37.4)
+
+**What he saw.** Six things on the Print tab: the settings panel ran
+over the table, whose scrollbars were the page's, not the table's; the
+frozen column's heading was a different grey from the others; the
+Individual column showed when nothing was imported; the version box had
+too much room between the letter and its chevron; the result card sat
+oddly above the table; and a long build gave no sign of whether it was
+working or had failed.
+
+**What was wrong, measured.**
+
+* **The scrolling box was a wrapper, not the card.** `.ptable` scrolled,
+  533px of a 560px card at a 900px window, so the card's right edge ran
+  under the panel. The Roster and Progress use the shared card,
+  `.scroller`, which has its own border and its own scrollbars. Print
+  now does too, with a 16px gap before the panel. The workarounds the
+  wrapper needed (a shadow standing in for the card's left border,
+  rounded corners on two cells) went with it.
+* **The frozen-heading colour was won back table by table.** The shared
+  frozen-cell rule paints cells `--panel`, headings included, and
+  outranks each table's heading rule. The Roster and Progress had each
+  added a rule to win it back; Print and the matched table on Scans had
+  not (0.255 against 0.300 lightness). One rule beside the shared one
+  now colours every frozen heading, and Progress's copy is gone.
+  `test_every_frozen_heading_is_coloured_by_one_rule` holds the two
+  lists of tables together.
+* **The version box** measured 10px before the letter, 16 between letter
+  and chevron, 11 after. At 55px wide the middle is 11.
+* **A 560px floor under the table** (his second look) made the skills
+  column take whatever the others left, and brought a scrollbar to a
+  narrow window for empty space. Gone; at 820px wide the table's
+  scrollWidth equals its clientWidth.
+
+**The pull reports on its own button** (37.4): it turns while it runs,
+shows a tick for a moment, or stays in the warning colour with the
+reason under the Import choices box until a pull works. "17 of 38
+responded" is unchanged. Its warnings belong to a date: the pull now
+returns `problems` per date (`Collected.problems()`), and the tab shows
+only the date being imported from. The old pull reported problems for
+the course's current assessment date only. "Individual" is hidden when
+nothing individual would print (`showsIndividual`, in the pure block),
+and the one remaining column says "Skills".
+
+**Verified.** `tests/test_print_look.py`. Ten deliberate breaks across
+the two rounds, each caught. The pull's states were checked by clicking
+on Demo, with the form stood in for from the console, since Demo has no
+form. Full suite 2150 passed; `tools/docs.py` 0 problems.
+
+## A paper that is no one's (DESIGN 38, 2026-12-03)
+
+**What he hit.** Scanning his latest papers, the extras nobody wrote on
+had to be matched to a student before Save would go ahead. The server's
+refusal said "Match it to somebody, or set it aside", and there was no
+way to set one aside.
+
+**Built.** "No one" heads "Whose paper is this?" on a paper printed
+without a name, and only there. Picked, the paper's sheets go to Other
+pages as "No one's", with Put back. Saving stores those sheets against
+nobody (`scan_page` with no student), as it already did for strays.
+Opened again, a paper whose every sheet was stored against nobody
+comes back already set aside: `record.scan_dismissed` lists them, and
+`_review_rows` marks such a row `aside`.
+
+**Found on the way.** The first tests subclassed the class whose
+helpers they wanted, which would have run the parent's tests a second
+time with different rows. They borrow its two helpers instead.
+
+**Verified.** `TestAPaperThatIsNoOnes` (4 tests) and
+`test_the_pages_stored_against_nobody`. Four breaks, each caught. Full
+suite 2155 passed. On Demo, with a read put into the page and real
+clicks: No one sends the spare to Other pages and Save appears; Put
+back returns it as "1 unnamed"; a reopened stack sends it straight to
+Other pages; a named paper's panel has no "No one".
+
+## Any student can own a paper (DESIGN 39, 2026-12-03)
+
+**What he hit.** A paper handed to somebody else, or an extra used by a
+student, could not be matched to them: "Whose paper is this?" offered
+only the students the job printed that skill for, and the save refused
+anyone else.
+
+**Built.** The panel offers everyone still enrolled, in two bands,
+"Printed this skill" then "Everyone else". Typing still puts the likely
+names first. The list of people is `_people`, the one Progress already
+built, not a second copy. The save takes anyone on the roster, and
+refuses with a sentence a student who is not on it, or a match that
+changes a paper's skill: the skill is printed on the paper. A paper
+moved to somebody on purpose is left out of the "no trace of printing"
+report, which is for the record and the index disagreeing.
+
+**Found on the way.** That exclusion first matched on the student
+alone, which would have hidden a real disagreement about a different
+skill of the same student. It matches on student and skill.
+
+**Verified.** Three new save tests, against a fixture that now writes a
+roster. Four breaks, each caught. Full suite 2157 passed. On Demo the
+bands showed 2 and 6 people; typing "row" put Rowan, Uma under Likely,
+and picking her matched the paper to her, in 830.
+
+## A spare is one-sided (DESIGN 40, 2026-12-03)
+
+**What he asked.** Extras must always be one-sided. A spare of two
+skills printed the second on the back of the first: one sheet, two
+name-and-id boxes, usable by one student only.
+
+**Built.** `assemble` writes `\preparefornextstudent` after every skill
+of a spare, not only at its end. A blank page written that way has no
+footer, so it adds no line to the page index, and Scans counts it as
+padding, as before. A skill longer than one page keeps its pages
+together. Students' papers and keys are unchanged.
+
+**Verified.** `test_a_spare_is_one_sided` and
+`test_a_student_s_paper_is_still_two_sided`, on a real compiled PDF.
+Two breaks, each caught. Full suite 2160 passed.
+
+## What never came back (DESIGN 41, 2026-12-03)
+
+**What he hit.** Reviewing what was missing, reopening a stack told him
+nothing about the job's papers that never came back. Those papers are
+rows only on a job's first scan, and only until something is saved for
+them, usually "Did not sit it". After that the card said "N already
+settled" and named none of them.
+
+**How big.** On MAT 106 (counts only): 61 of the 245 papers of 12/2
+were saved absent with no page; 18 of 76 for 11/30, 10 of 31 for
+11/20, 72 of 326 for run 8. Real absences and lost scans, and nothing
+on the tab told them apart.
+
+**Built.** A quiet "N not back" chip on each job card counts the papers
+none of whose sheets is in this stack and for which the record holds
+no page (`_Pile.not_back`, using `record.scanned_in`). A paper scanned
+in another stack is back. Clicked, they appear as rows of the Papers
+table; clicked again, they go. They hold up nothing: they count toward
+Save only once one is changed.
+
+**Found on the way.** A new top-level `const drawn` in `app.js` had the
+same name as one in `seating/seating.js`. Both are plain scripts sharing
+one scope, so the second declaration is a SyntaxError and the Seating
+script stopped loading. Renamed `rowShown`;
+`test_the_two_scripts_declare_no_name_twice` is the check for this.
+
+**Verified.** `TestWhatNeverCameBack` (4 tests); `rows_for` in
+`test_rescan.py` now leaves the new rows out, which is why one older
+test failed until it did. Three breaks, each caught. On Demo with real
+clicks: the chip shows, its row appears and is not counted by the save
+bar, and a second click hides it.
+
+## A spare matched at an earlier save (2026-12-04)
+
+**What he saw.** Reopening old graded scans, every row was queried, but
+only the one paper that was not a spare had the "graded before" mark.
+
+**Why.** Two places decided whose a sheet was. The row asked his match
+first, then the printed id, then the id read from the grid. `_Pile`,
+which decides whether a sheet was graded before, asked the printed id
+alone. A spare has no printed id, so a spare he had matched was never
+found in the record. Now both ask `_whose`, one function.
+
+**Verified.** `TestASpareMatchedAtAnEarlierSave` (2 tests). Two breaks,
+each caught. On a copy of his record, counts only: the 12/2 job has 12
+spares saved with ids. Full suite 2166 passed.
+
+## Build shows its progress and then its files; "Papers" (DESIGN 37.5 and 37.6, 2026-12-05)
+
+**What he chose**, over three rounds of mockups drawn on the running
+app (`tools/mockups/softcolor.js`, `printstatus.js`): a soft fill with
+no gradient; a percent and nothing else, no leading edge; and when it
+is done, Build's place holds the files. His own design for what happens
+next: the button says Rebuild as soon as anything that would change
+the PDFs changes, the last build's files move into the menu, and
+Rebuild is also in the menu for a change the tool cannot see.
+
+**The soft colour.** Dark mode's `--accent-soft` was 1.32:1 against the
+panel, fainter than a border line, and its lightness sat between the
+two grey surfaces, so it read as a stain rather than a choice. He chose
+halfway between two candidates, oklch(0.400 0.0825 165). The Scans
+box's words while reading were the muted grey, which failed 4.5:1 even
+before (4.48:1); they are now the main text colour, 7.74:1.
+
+**Why a percent from the first second.** On a copy of the 12/2 job (436
+pages) the first pass took 26s and the second 24s. Waiting for the
+second pass to know the total would have shown nothing useful for half
+the build. So `assemble` writes `\typeout{printit-progress N/T}` before
+every skill page; nothing prints. `compile_pdf` reads each pass's
+output as it comes (`Popen`, stderr folded in, bytes decoded by hand)
+and reports `(pass + N/T) / 2`. The text of the mark is one function in
+`compile.py`, which also reads it back.
+
+**Found on the way: a stuck compile was not a sentence.** The old
+`subprocess.run(..., timeout=...)` let `TimeoutExpired` out raw; the new
+test for the timeout failed on the old code for that reason. A pass
+that runs past `TIMEOUT` is now stopped and reported in a sentence.
+
+**What "current" means.** The tab shows the files only when a build now
+would write the same folder. `/api/print/fresh` draws the saved job
+again into a scratch folder, with the run's own seed and number,
+writing no record and no theme, and compares every file byte for byte.
+It leaves out `manifest.toml` (it holds the build time) and the marks
+in `main.tex` (a run from before them would otherwise never be
+current). Keys to a page changes only the keys PDF, so the manifest now
+records `keys_per_page`; a run without it is taken to match.
+
+**"Students" became "Papers".** The file is what a student writes on,
+the word the record and Scans already use. A build writes
+`<run> papers.pdf`; an old run's `<run> students.pdf` is still found,
+and a `settings.toml` saying "students" means papers. On his real
+files: all five old runs with a students PDF are found as papers, and
+his settings load as papers and keys.
+
+**Found while checking it on Demo.** The button's words were given the
+class `plabel`, which is already the settings headings' small capitals,
+so Build read "BUILD" at 11px. Renamed `pbuildlabel`. Demo had no
+seating chart (its rooms have no chairs), so one was written by hand
+for its eight invented students.
+
+**Verified.** `tests/test_build_face.py`: the marks, the progress
+answer, eleven cases of current and not current against real builds,
+the face rule under node. Ten breaks, each caught; three more for the
+rename. Full suite 2172 after the rename, 2201 after 37.6 and again
+after the `pbuildlabel` fix. On Demo, by
+clicking: Build went to "Building" for about 4s (the draw, then LaTeX
+loading), then 3%, 5%, 10% ... 50% over 3.6s, held at 50% for 2.4s
+while the second pass loaded, then 53% to 100% in a second, then
+Papers | Keys. A reload kept Papers | Keys, so the server's comparison
+agreed. Raising Versions turned it to Rebuild with Discard beside it,
+and the menu to Last Papers, Last Keys, Save as draft; lowering it
+again brought the files back. Swapping two seats in Demo's chart on
+disk brought Rebuild without Discard; swapping them back brought the
+files.
+
+## Headings without capitals; "Checking" (DESIGN 42 and 37.7, 2026-12-06)
+
+**What he asked.** The headings in capitals -- table columns, the
+settings on Print, menu headings -- "really go against my professional
+but welcoming vibe". Research first, then options.
+
+**What the guides say.** Carbon, Siemens iX and the WFP's design system
+set table and section headings in sentence case. Capitals are harder to
+read (every word the same rectangle; Stanford's accessibility guide)
+and some screen readers spell them out. Without them, weight, colour
+and size have to say "heading".
+
+**The options** were drawn on Demo's real pieces
+(`tools/mockups/headings.js`): today's and six more. Two were ruled out
+by the app's own meaning, not by taste: green heading text, and a green
+heading row, both blur the green that marks a sorted column. His
+pick was a seventh, put together from two of the six: A's weight and
+colour at the larger size of A and E for each kind -- 13px for a
+column, 14px for a heading over a group. Plain A had a real fault the
+pictures showed: at 13px "Versions" was hard to tell from the 13px text
+under it.
+
+**Built.** Four rules carry every heading, as before: `table.dtable
+thead th` and plain `th` at `--t-md`; `.plabel`, `.pmenu-head` and
+`.rematch-band` at a new token, `--t-head` (14px); all semibold,
+`--ink-2`, no letter spacing. The rules that only undid the capitals
+went (a row heading's, the sort button's, a reset button's, a banner's
+button's). "required" on an Update form card is a tag, now "Required"
+at 12px. `test_headings.py` fails if `text-transform: uppercase` comes
+back anywhere in `style.css`.
+
+**Words that were hiding.** With the capitals gone, a heading typed in
+title case shows. Every heading on every tab of Demo was listed, and
+every column name in `app.js`: one was, "LMS Export", now "LMS export".
+"Skill Selection Form" on Update form is the Google Form's own title,
+and stays. Seating's `seating.css` has two more uppercase rules, the
+room's notes and the stage bar; they are labels on a room plan rather
+than headings, and are left for his word.
+
+**"Checking."** Taking the pictures, opening Print showed Rebuild, in
+DESIGN 36's warning outline, for about a second before Papers | Keys.
+That was 37.6's rule working as written -- never the files until the
+fresh check answers -- but it called a current run stale. The face is
+now "Checking" (Building's grey, not pressable) while the files could
+be the answer. Recording the button's states across a real click from
+Roster to Print found a second gap the first fix missed: Build for a
+third of a second, because whether the title is taken is also asked,
+and `taken` was false until it was answered. It is now null until then,
+and the recording shows Checking for about a second, then Papers |
+Keys, nothing between. A check that fails used to be quietly "not
+current"; it now toasts the reason and puts it in the button's tooltip,
+checked by making the request fail on purpose.
+
+**Verified.** Six new tests failed on the old code; one more for the
+`taken` gap failed before its fix; a deliberate break of the Checking
+rule was caught. Light and dark both looked at on Demo. Full suite
+2209 passed.
+
+## The rail, and text that can be read (DESIGN 43, 2026-12-06)
+
+**What he asked.** The rail's grey "looks too muted to be the main
+options of the app"; and whether the muted grey text in the tables
+meets accessibility requirements.
+
+**How it was measured.** WCAG 2.2 AA asks 4.5:1 for text. A probe in the
+page drew each colour onto a one-pixel canvas to get the sRGB Chrome
+actually paints (the tokens are OKLCH), walked up to the first opaque
+background, folded in opacity, and computed the ratio, on Demo in both
+themes.
+
+**What it found.** The rail was `--muted`, 5.9:1: passing, but the
+colour of a side note. `--muted` passed on every surface except the
+hover grey, `--surface-3` (4.36 in both themes). Three things failed:
+`--dim`, the faintest grey, at 2.7 to 4.2:1 everywhere it was used; the
+Roster's guessed names, at 3.4:1, because those placeholders had no
+colour of their own and drew in the browser's default grey, while the
+same guesses elsewhere (`.guess`) were already `--muted` -- a second
+copy that had drifted; and a Print row switched off, faded by opacity
+to 3.7:1 for the names and 2.3:1 for the number and section.
+
+**Built.** The rail is `--ink-2` (10.1:1), chosen from three drawn on
+Demo. `--dim` is gone; its uses are `--muted`, since there is no room
+for a third grey between 4.5:1 and `--muted`. `--muted` moved one small
+step (dark 0.700 to 0.715, light 0.520 to 0.510), found by stepping
+until it passed on the hover grey. One `::placeholder` rule covers
+every placeholder, with `opacity: 1` for Firefox, which fades them by
+default; the two placeholder rules that only set a colour went. A
+switched-off row is `--muted` with its chips outlined and unfilled.
+
+**`tests/test_contrast.py`** reads both themes' tokens out of
+`style.css`, converts OKLCH to sRGB (Ottosson's matrices), and checks
+`--ink`, `--ink-2` and `--muted` against all four surfaces. Its first
+test pins the conversion to Chrome's own numbers (13.82 and 8.75), so a
+wrong conversion cannot pass everything. All six of its checks failed
+on the old stylesheet, each for the reason it names.
+
+**Verified on Demo by clicking.** Unticking a row: every cell 6.23:1.
+The Roster's guesses 6.23 dark, 5.77 light; the rail 10.1 dark, 9.95
+light; band counts 5.05 light. Full suite 2215 passed.
+
 ## printit's map, as it stood before 2026-11-17
 
 `checkit-printit/CLAUDE.md` was 2,171 lines and loaded into every printit
