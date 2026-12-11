@@ -23986,6 +23986,118 @@ no pill would have drawn under a blank heading. And the last group is
 "Instructor" with "Instructor name", not "You" with "Your name".
 Tests watched failing first; seen on Demo after a restart.
 
+## The top of a printed page: two header rows, a one-row skill header (2026-12-11)
+
+His complaint: a long instructor's name pushed the page header's right
+side into the id, and the boilerplate above a skill's first question
+already took too much of the page. Decided in printit's DESIGN 45 first
+(what was ruled out and why is there: shrinking the course line to fit
+came out at 7.6pt), then built in the order the design lists.
+
+**What was wrong.** The header was one row of three fancyhdr slots: the
+name in a fixed 2.5in box, the id centred, and course, term and
+instructor at the right with no width limit. "Slye" never showed it; a
+22-letter instructor name (invented, mocked) printed the course across
+the id number and over the grid.
+
+**The theme (`printit.sty`, now `v45` on its `\ProvidesPackage` line).**
+
+- `\setname`, `\setsect` and `\setsid` read their argument through one
+  helper, `\cipwhich`: empty or only spaces is none, `Blank` in any case
+  with spaces either side is "write it in", anything else is the value.
+  Before, `\setname` and `\setsect` each tested `Blank` and `blank`, so
+  `BLANK` printed as a name; and a document that never called `\setsid`
+  got the grid, because the field defaulted on. Now it gets no id,
+  which is how his own hand-written documents printed before ids.
+- An id field (a number or the grid) puts a second row on the first
+  sheet of each skill: "ID:" under the name, term and instructor under
+  the course. Set by `\skillheader` at the top of the body
+  (`\cipsecondrow`), not in the running header, because the header's
+  height is one number for the whole document. A flag tells the
+  running header to show only the course on that page, and a
+  `shipout/after` hook clears it, so every later sheet has one row.
+- The name has what the course line leaves (`\headwidth` less the
+  right side, "Name:" and 0.3in). A printed name past that is scaled as
+  before; a write-in line fills it, up to 3.5in.
+- The skill header is one row: the slug in a block of the skill's
+  colour exactly as wide as the slug (`\sbox`, `lefthand width`), the
+  description beside it on the tint. `\skPad` is the room either side
+  of the slug; `boxsep` is 0 because tcolorbox otherwise adds a hidden
+  millimetre inside the frame. A long title (FCP's) leads the
+  description in bold, in the skill's colour. A PDF bookmark per skill
+  replaces the one the old box's `\section` title made.
+- An 8pt gap under the second row: without it the row sat 21pt above
+  the skill box against 31pt under a one-row header. With it the
+  instructions start 2.13in down the page (2.20in before), as in the
+  mock he chose. Measured off the PDF, not assumed.
+- Options: `noqrcode` replaces `nocode`; `noid` is gone; an unknown
+  option is a `\PackageError` (it used to be ignored). The SpaTeXt
+  wrappers (`\stxKnowl`, `\stxTitle`, `\stxOuttro`) moved in from
+  main.tex's preamble.
+
+**printit.** `main.tex` is now the class, the package line, the course
+details and the papers: no `\providecommand` block, no `\cipidfalse` or
+`\cipcodeonfalse`. A spare writes `\setsect{Blank}`; a key and a student
+the roster has no section for write `\setsect{}`. `ids` became two
+settings, `print_ids` and `writein_ids`, independent of `names`; until
+now a run without names printed no ids either. An older
+`publication.toml` or `job.toml` with one `ids` is read as both
+(principle 9); a request still naming `ids` is refused. `--print-ids`,
+`--writein-ids` replace `--ids`. The Print tab's toggles read "Print
+names", "Print IDs", "Write-in IDs", "Scan code" (his labels), with a
+new glyph, `cells`, for the write-in grid.
+
+`theme.load` refuses a bank's copy older than the packaged theme,
+naming `install --force -b <bank>`. Watched on Demo's own job before
+installing: the build stopped with that message and compiled nothing.
+
+**mat-106.** Installed again after the grey, generated without `-r`
+(no exercise changes, only the published theme), committed and pushed
+the same day. Its `printit/printit.sty` was compared with the theme as
+last committed in printit, line endings aside, before `install --force`:
+identical, so nothing of his was overwritten. `printitfigures.sty` was
+identical too and is unchanged.
+
+**How it was checked.**
+
+- `tests/test_header_rows.py`, 40 tests. 31 failed against the old code
+  before any of it changed, each for its own reason, then pass. The
+  theme half compiles documents written as a person would and reads the
+  PDF: positions of words for the rows, font sizes (one size across both
+  rows), the slug's room measured in ink (within 0.5mm either side). The
+  draft-file pair was broken on purpose (the `ids` conversion and the
+  refusal) and both failed.
+- The full suite: 2265 passed (2226 before). Three older tests had
+  leaned on the old layout and were changed to say what they meant:
+  the scan tests' blank run now turns Print IDs off as well as names
+  (since 45.4 names off still prints a known id, so the page carried a
+  student and no grid); the mail chain read a name as "everything up to
+  ID:", and now reads it up to the course line; and the test that an
+  author's edited theme is the one used now keeps the version line in
+  its edit, as a real edit would.
+- The Print tab, on Demo after restarting its server: the four switches
+  in two rows, the new glyph, Write-in IDs clicked off and on again
+  (`aria-pressed` false, then true), no console errors. Nothing saved.
+- Demo's job through `printjob.publication_text` for all eight
+  combinations of Print names / Print IDs / Write-in IDs, with
+  `keep_record=False`: each paper's `\setsid` is the id, `Blank` or
+  empty as 45.4 says, and only all-off is flagged anonymous. Two were
+  compiled and looked at.
+- The viewer's assessment template needed no change: it loads the theme
+  first, so its own `\providecommand` lines are no-ops, and it never
+  calls `\setsid`, so its pages lose the grid they used to get.
+- Contrast, from the RGB xcolor gives for each bank colour: the
+  description on every tint is 6.4:1 or better. White on the block is
+  as it was in the old banner (ForestGreen 1.8, Orange 3.0, Red 4.0).
+  The bold lead in the skill's colour was new and used by FCP only: Red
+  on its tint is 3.1:1, under the 4.5 bold 12pt text needs. Offered a
+  darker red, the description's grey, or leaving it, he chose the grey.
+  `test_the_long_title_is_in_the_description_s_grey` reads the fill
+  colour of both off the PDF; with the red put back it failed.
+
+**Not yet checked:** a printed and scanned page, to show the scan
+reader still finds the grid now that it sits on a row of its own.
+
 ## printit's map, as it stood before 2026-11-17
 
 `checkit-printit/CLAUDE.md` was 2,171 lines and loaded into every printit

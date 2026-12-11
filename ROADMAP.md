@@ -23,6 +23,7 @@ References: `DESIGN n.n` is a section of `checkit-printit/DESIGN.md`;
 | 6 | **Make the four renderers agree.** The student page (Svelte) and `html.xsl` / `latex.xsl` / `pretext.xsl` differ on: a knowl with both content and parts; several outtros (print keeps the first); an element inside `<m>` (the stylesheets keep the first text only); `<em>` in a title. Proposed ruling: show everything, everywhere. Touches upstream code and what students see, and the student page has no JS tests, so it is checked in a browser. `checkit check` now reports every case (`dropped`, `nested-in-m`); mat-106 hits none | platform | notes, "The renderer check" | **his ruling on each case** |
 | 7 | **A corpus of real, masked crops** for the scan thresholds, so a change to one is checked against every stack so far rather than the latest | printit | notes, "The whole codebase, read by a different model" | masked crops from a second stack |
 | 8 | **The re-scan glyph.** The chip reuses the `record` glyph; a circular arrow of its own needs the measured harness (r >= 5.8 was solved at 21px; a chip draws at 18) | printit | -- | his eye |
+| 28 | **The id grid on a printed and scanned page.** Since DESIGN 45 the grid is on a row of its own in the body, not beside the name's underline. `scans.id_grid` should still find it (crops are relative to the mark), and the tests that cut it from the PDF pass; a real page through a real scanner has not been tried | printit | DESIGN 45.7; notes, "The top of a printed page" | **him**: print a spare from Demo, write an id, scan it |
 
 ## Decisions that are his
 
@@ -145,6 +146,7 @@ Each is his call, and each was parked for a reason (DESIGN 13.8).
 
 Newest first. Older work is in the notes; search them by date.
 
+- **2026-12-11** -- The top of a printed page (DESIGN 45): two header rows on a skill's first sheet when the paper has an id field, one row everywhere else; the skill header one row, the slug in a block as wide as itself. `\setname`, `\setsect`, `\setsid` read a value, `Blank` or nothing alike; Print names, Print IDs, Write-in IDs and Scan code on the Print tab; `[noqrcode]`, unknown options refused; an older bank theme refused before compiling. FCP's long title in the description's grey (his pick; Red was 3.1:1). Installed into mat-106 and published. Notes, "The top of a printed page".
 - **2026-12-11** -- The email card as he picked it (T1, C1, menu below): folder tabs Template / Preview, the fields as words in pills grouped Student / Assessment / You with the tag as the only hover, the date's formats in a menu under Date (hold, arrow, or Down), the preview in the app's face with To and Subject. Print's menu became the app's one menu. Notes, "The email card, as he picked it".
 - **2026-12-11** -- Seating's last two rules in capitals (the room note and the projector bar) are gone, and the no-capitals test now reads every stylesheet rather than only `style.css`. Nothing visible changed. Notes, "The last capitals, in Seating's own stylesheet".
 
