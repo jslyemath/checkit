@@ -23847,6 +23847,32 @@ by clicking, heading, names and chevron on one x: Print 243.7, Progress
 is the 1px border snapped to two-thirds at the pane's 1.5 device pixel
 ratio. Rows still 35px. Full suite 2218 passed.
 
+## A push without a warning (2026-12-06)
+
+**What he saw.** Every `git push` in printit printed "DeprecationWarning:
+'get_text_stream' is deprecated and will be removed in Click 9.0." The
+push itself went through.
+
+**Where.** The `pre-push` hook runs `names check --push`, which reads the
+refs git hands it on stdin. That one line read them with
+`click.get_text_stream("stdin")`, which Click 8.5 deprecated; it is the
+only use in the source. It now reads `sys.stdin.read()`: the refs are
+shas and ref names, plain ASCII, so the console-encoding work Click did
+there was never needed. Click 8.5 also deprecates `click.__version__`,
+which printit does not use.
+
+**Why no test had noticed.** The function underneath (`nameguard.pushed`)
+was tested; the command's `--push` path never was, so the line that read
+stdin had never run under pytest.
+`test_a_push_is_read_from_stdin_without_a_deprecated_call` runs it through the command line with deprecation
+warnings as errors: a clean push passes and says what it checked, and a
+pushed surname is refused without being named. It failed on the old line
+with the warning itself.
+
+**Verified.** The full suite, run with deprecation warnings shown, shows
+none, and 2219 passed. On the real repo, a ref line piped into the
+command as git pipes it: exit 0, the usual one-line count, stderr empty.
+
 ## printit's map, as it stood before 2026-11-17
 
 `checkit-printit/CLAUDE.md` was 2,171 lines and loaded into every printit
