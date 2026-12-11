@@ -23873,6 +23873,119 @@ with the warning itself.
 none, and 2219 passed. On the real repo, a ref line piped into the
 command as git pipes it: exit 0, the usual one-line count, stderr empty.
 
+## The last capitals, in Seating's own stylesheet (2026-12-11)
+
+DESIGN 42 took every heading out of capitals on 2026-12-06, and
+`tests/test_headings.py` was written so they could not come back:
+`test_nothing_is_set_in_capitals` fails on any `text-transform:
+uppercase`. But it read only `style.css`. Seating has its own sheet,
+`static/seating/seating.css`, and two rules there kept their capitals:
+
+- `.roomnote`, a label written on the room plan. It has never drawn
+  anything: no course has a room note and the app has no way to make
+  one.
+- `.stagebar`, the strip along the bottom in projector mode. It shows
+  the section number and "esc to leave", and the hint already undid
+  the capitals for itself (`#stage-keys { text-transform: none }`), so
+  only the section number was ever in capitals -- and a number has
+  none.
+
+So nothing visible changed. He was asked (roadmap row 27), could not
+find the capitals because there were none to see, and said to remove
+them. Both rules lost `text-transform` and the letter spacing that
+went with it; `#stage-keys` lost its two overrides, which now override
+nothing.
+
+The test now walks every `.css` under `static/` and asserts that
+`seating.css` was among them, so a sheet that is never read cannot
+pass for a clean one. Watched failing: with the old `seating.css`
+stashed back in, it failed naming `seating\seating.css`; with the fix,
+it passed. Checked on the page as well, on Demo: projector mode turned
+on with its own button, and the bar computed `text-transform: none`
+and read "820" and "esc to leave".
+
+## The email card, as he picked it: folder tabs, words in pills, one menu (2026-12-11)
+
+His pick from `tools/mockups/emailcard.js`, in his words: "T1, C1, Menu
+below". With two corrections to the mockup: its hover text was
+"terribly 'Claude loves writing text'" -- he wants the tag and nothing
+else -- and the menu's heading "Write the date as" goes, because the
+menu already opens under Date. Written into printit's DESIGN 35.5 first,
+then built in this order.
+
+**What the card is now.**
+
+- The fields are words in pills, grouped Student / Assessment / You
+  (`mailing.CHIPS`: field -> group and word). A test holds `CHIPS` to
+  `FIELDS`, in the same order, with each group's pills together; another
+  holds `FORMAT_NAMES` to `DATE_FORMATS`. Watched failing first, then
+  broken three ways on purpose (a pill in the wrong group, a field with
+  no pill, a format with no name); each was caught.
+- A pill's hover is its tag, `{{pref_first}}`, and nothing more. A menu
+  row's hover is the tag with its format, `{{assmt_date:short}}`.
+- Template and Preview are folder tabs over one box, replacing the
+  track he called unprofessional. A new piece, `makeTabs`, built to the
+  WAI-ARIA tabs pattern: Left and Right move and choose; only the chosen
+  tab is a Tab stop.
+- The preview is To / Subject over the body, in the app's face. The
+  route now returns `to`, from `mailing.PREVIEW_STUDENT`, so the name is
+  written once. `fillMailPreview` draws it, and Prior assessments' "As it
+  arrives" (the same monospace box) now uses it too; its To stays on the
+  line above, which also says why a student is not being sent to.
+
+**One menu for the app.** Print had the only menu (`#p-menu` inside the
+Print view, `openPrintMenu`). The date needed one on Settings, so it
+moved to the page's level as `#menu` and `showMenu`, and Print's Open
+and Build's arrow were moved onto it rather than a second menu being
+made. It gained a menu button's keyboard (Down, Up, Home, End, Enter;
+Escape closes back to the button; Tab closes) and opens with the first
+item under the keyboard when a key opened it (`click` with `detail` 0).
+The highlight is a class following the pointer *moving*, not `:hover`: a
+menu that opens under a resting mouse must not take the first Down (the
+mockup's lesson). `test_one_copy` now fails on a second menu or a second
+set of tabs; watched failing against the old app.
+
+**Found while tracing the hold.** Holding the Date pill opens the menu
+at 450ms; letting go over a format writes it. Letting go anywhere else
+is meant to leave the menu open, but the browser sends that release a
+`click` on the nearest element holding both the pill and where the
+pointer ended -- here the page body -- and the menu's own
+click-elsewhere rule closed it. The menu now ignores the one click that
+belongs to a hold.
+
+**Verified, and how.** On Demo, by clicking: a pill writes into the box
+the cursor was in and the cursor stays there; the arrow opens the menu
+under the pill, five rows, no heading, the hovers above; a row writes
+its tag. By keyboard: Shift+Tab to Date, Down, End, Up, Enter wrote
+`:full`; Alt+Down and Up open it; Escape closes back to the pill; Tab
+closes. Preview shows To "Alex Rivera" in Figtree; Left goes back to
+Template. Print's Open and Build's arrow open and close as before. **The
+hold was tested by script, not by hand**: the browser tool cannot press
+and hold, so pointer events were sent -- not open at 200ms, open at
+550ms, released over Short wrote `:short`; released over empty space,
+open. A real hold is his to try.
+
+**A stale server, not a bug.** The first look showed pills with field
+names and no groups. The Demo server had been started before the Python
+changed; restarted, the groups and words were there.
+
+**And a stale line in the map**, kept short to make room: it said the
+markup tests were the only ones reading `index.html`. Five test files
+do. It now says to run every test that does.
+
+Full printit suite: 2224 passed.
+
+**His look at it, the same day.** Two changes. `{{name}}` loses its
+pill -- "it can already be reconstructed" from the other name fields
+-- but stays a field, so a template that has it still fills in; it is
+named in `mailing.NO_PILL` rather than left out of `CHIPS`, and the
+test that held `CHIPS` to `FIELDS` now holds it to `FIELDS` less
+`NO_PILL`, so a field missing a pill by accident is still caught. The
+card walks the pills, not the fields: walking the fields, a field with
+no pill would have drawn under a blank heading. And the last group is
+"Instructor" with "Instructor name", not "You" with "Your name".
+Tests watched failing first; seen on Demo after a restart.
+
 ## printit's map, as it stood before 2026-11-17
 
 `checkit-printit/CLAUDE.md` was 2,171 lines and loaded into every printit
