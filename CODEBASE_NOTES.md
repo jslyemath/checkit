@@ -24189,6 +24189,161 @@ recorded.
 **Found, not changed**: the base button's corners are 6px; everything
 else pressed is 8px (26.10). A roadmap row.
 
+## One button; 8px corners; the stray heading (2026-12-15)
+
+DESIGN 47.1-47.3, printit. He had asked for one button size and 8px
+on every corner after seeing them side by side, and for the two stray
+text sizes to be fixed.
+
+**What was wrong, measured on Demo before.** A sweep of every visible
+button, dropdown and field on all eight tabs (212 of them; height, text
+size, corner, padding, border, weight) found three buttons. The plain
+ones were 36.5px with 15px text and 6px corners: Settings' Continue to
+Google, Create the form, Check what this replaces and Attach it, and
+the Update form's Push it. Print's Open and date were 32px with 13px
+and 8px. Build was 34px with 15px. Each kind sized itself: the base
+`button` by its padding and the inherited 15px, `.pbtn` and `.pdate`
+by a copy of the same nine lines each, Build by its own `height: 34px`.
+
+The second stray size, "LMS export" on Progress, was 17.55px at weight
+700. That is the browser's default `h3` (1.17em, bold) on the page's
+15px: no rule styled a bare `h3`. A sweep of every heading found it the
+only one; the other eleven on Demo were 15px at 600 with no margin,
+each set by its own section's rule. It also broke the weight rule
+(46.3), which the 46.3 sweep missed because it measured controls and
+not headings.
+
+**What changed.**
+- One rule sizes a button: `button:where(:not([class]), .primary,
+  .pbtn, .pdate)`, 32px, `0 var(--s3)`, `--t-md`, inline-flex. It is
+  `:where()` so that it weighs no more than `button` and every class
+  that sizes its own kind (row links, sorts, tiles, band toggles) still
+  wins; a plain selector list would have outweighed them.
+- `.pbtn`'s rule is gone, and `.pdate` keeps only its gap and grey.
+  `.pdate` had `font: inherit`, which outweighs the one rule and would
+  have put its text back to 15px; the test asks that neither sets a
+  `font`, and was watched failing with it put back.
+- The hover Print's two had, plain buttons now have too.
+- Build and its arrow lost their `height: 34px`.
+- The stepper's arrows have no class, so the one rule reached them;
+  they say `height: auto` and fill their cell.
+- `border-radius: var(--r-md)` on every control: the base button,
+  `.act`, icon buttons, tiles and chips, menu items, table inputs, the
+  title field, the email textarea, the rematch search and pick, name
+  buttons, side buttons, the rail's buttons. `--r-sm` is left to
+  pictures, code and the brand mark.
+- `h3 { font-size: var(--t-base); font-weight: 600; margin: 0; }`,
+  once.
+
+**Verified.** Three tests (`test_there_is_one_button`,
+`test_every_control_has_8px_corners`, `test_every_h3_is_a_section_heading`),
+each watched failing on the old stylesheet. The sweep after, diffed
+against before: 143 changes, every one a corner going 6 to 8 or the six
+plain and primary buttons going to 32px and 13px; the stepper's arrows
+held 30px (their text size moved, and they hold only an icon). Nothing
+grew. The heading sweep: "LMS export" 15px at 600, and Settings'
+headings 5px higher, under shorter buttons. Build 32px, its split
+corners kept; no console errors.
+
+**What the sweep missed.** It left out the rail, and he saw it at once
+on Demo: every rail button centred and 32px a row. The rail's buttons
+have no class, so they matched the rule's "plain button" half
+(`:not([class])`). Their own rule (`.navrail button`) had never needed
+to say "left", because nothing used to centre them. Print's menu items
+(`.pmenu > button`) and the stepper's arrows had the same problem; I
+had patched the arrows alone, with a `height: auto`, and did not ask
+what else had no class.
+
+The rule now names every classless button that is styled by its
+container: `:not(.navrail button, .pstepper button, .pmenu > button,
+.pblockers > button)`. `test_a_button_its_container_sizes_is_not_the_plain_one`
+finds every rule in both stylesheets that styles a bare `button` inside
+something, and fails if one is not named. It was watched failing with
+a made-up `.flyout-foot button` rule added. After the fix, measured on
+Demo: the rail left-aligned at 38.5px a row, as its own rule gives; the
+stepper's arrows 30px; the Open menu, opened with a click, its items
+left-aligned at 33.5px.
+
+The lesson is the one in the house rules, "a clean result can be clean
+because nothing was shown": a sweep that leaves out a part of the page
+says nothing about that part.
+
+**Not changed, and why.** Seating's island controls stay 34px inside
+their 46px islands (46.6). The borderless look he agreed is held for
+three questions the research turned up (47.4-47.6, roadmap 34): an
+empty text field has nothing else to show it is there, and its outline
+is 1.41:1 today against WCAG's 3:1; a fill as strong as the outline
+takes placeholders under 4.5:1; and Seating has a 9px line and sizes
+off the scale.
+
+## The flat look; Seating's 10px floor; Demo made as a course is (2026-12-15)
+
+DESIGN 47.8-47.11, printit. His answers to the three questions of
+47.6: fills `--surface-3`; Seating's pen a 10px floor (B); text
+fields an outline at 3:1 (C). And a rule, his words: "demo should be
+storing everything, including names, the same way an instructor
+would in a real use case."
+
+**Demo, and how it was found.** The pen picture I made for the floor
+question showed surnames on top. He asked whether first names used to
+go there. They still do: `fillCard` puts `shown_first` on top when the
+roster stores first and last apart, and a probe of MAT 106 (counts
+only) found all 31 stored that way. Demo's eight had neither key, so
+the server's fallback cut "Alder, Nora" at the first space. The cause
+was `tools/demo_rescan.py`, which wrote `course.toml` as a string, a
+four-key roster by hand, and "Last, First" into the record, where a
+real build writes `student.display`. Ruled out: a change to Seating's
+rule (none in its history) and the vault (Demo has invented names).
+
+The builder now does what an instructor does: `course init`,
+`save_identity` as Settings does, an invented class list in the
+registrar's columns imported with `checkit-printit roster import`, and
+the record holding `display`. `tests/test_demo_builder.py` builds into
+a temporary home and checks the three; a break-check put a hand-written
+roster back and "Last, First" back into the record, and each failed.
+The live Demo was brought up to date the way an instructor would: its
+roster backed up, the class list imported into it (a merge), and the
+`availability.toml` that `init` writes. Its record was left alone.
+
+**The floor.** `NAME_SECOND_SMALLEST = 10`; the second line is
+`max(10, min(13, size - 3))`. A long invented name, measured through
+`fillCard` on Demo, came out 11px over 10px; it had reached 8px. The
+two sizes in `seating.css` were dead (always overridden) and are gone.
+
+**The flat look.** Two tokens: `--control` (`--surface-3`) fills every
+control, `--control-hover` (one step on) under the mouse;
+`--field-line` outlines a text field at 3:1, which the contrast test
+checks in both themes. A control keeps a transparent 1px edge, so the
+borders that signal (Rebuild's amber, a chosen tile, a verdict, the
+dashed card) still have one to colour, and nothing moves by a pixel.
+Boxes lose their frame and are told apart by fill.
+
+The test, `test_no_thin_border_but_the_kept_ones`, finds every rule in
+both stylesheets whose `border` is `--line` or `--line-strong` and
+fails unless the selector is on a named list with a reason: fields,
+what floats, pictures (Seating's room among them), dashed signals, and
+what is drawn by its border. Run on the old sheet it named 31 rules.
+Five were not in my hand-made inventory: the empty state, the drop
+zone, the verdict badge, a left-out chip and the spinner. All five are
+signals or drawings and were kept, but an inventory by eye missed a
+sixth of what the test found. The test first read only `style.css`;
+widened to Seating's sheet, it was watched failing on the room's frame
+with that entry removed.
+
+**Verified.** The three new tests failed on the old sheet; the Import
+box's rule was break-checked separately, since the first failure
+stopped before it. Every Demo tab, the rail included, was looked at in
+both themes before and after, at 1200 by 800. A real mouse over Print's
+Open and the Import dropdown changed their fills (the dropdown's rule
+and its hover weigh the same, so order decides, and hover won). A real
+click in Setup's empty Name field turned its outline to the accent. No
+console errors.
+
+One harness note: a hover sent in one call and read in the next read
+false, because the zoom between them moved the pointer. Sent and read
+in one batch, it read true. A hover is checked in the same batch as
+the reading.
+
 ## printit's map, as it stood before 2026-11-17
 
 `checkit-printit/CLAUDE.md` was 2,171 lines and loaded into every printit

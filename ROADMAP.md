@@ -24,7 +24,6 @@ References: `DESIGN n.n` is a section of `checkit-printit/DESIGN.md`;
 | 7 | **A corpus of real, masked crops** for the scan thresholds, so a change to one is checked against every stack so far rather than the latest | printit | notes, "The whole codebase, read by a different model" | masked crops from a second stack |
 | 8 | **The re-scan glyph.** The chip reuses the `record` glyph; a circular arrow of its own needs the measured harness (r >= 5.8 was solved at 21px; a chip draws at 18) | printit | -- | his eye |
 | 28 | **The id grid on a printed and scanned page.** Since DESIGN 45 the grid is on a row of its own in the body, not beside the name's underline. `scans.id_grid` should still find it (crops are relative to the mark), and the tests that cut it from the PDF pass; a real page through a real scanner has not been tried | printit | DESIGN 45.7; notes, "The top of a printed page" | **him, at a printer**: print a spare from Demo, write an id, scan it back in |
-| 33 | **One button corner.** The plain `button` (Update form, Settings) has 6px corners (`--r-sm`); Print's buttons, the dropdowns and the track have 8px, which DESIGN 26.10 says anything pressed has. Also its padding (6px 12px) against Print's 32px buttons | printit | DESIGN 46.3, "Found and not changed" | open |
 
 ## Decisions that are his
 
@@ -147,6 +146,8 @@ Each is his call, and each was parked for a reason (DESIGN 13.8).
 
 Newest first. Older work is in the notes; search them by date.
 
+- **2026-12-15** -- The flat look (DESIGN 47.8-47.11, his answers): every control a fill (`--surface-3`), no grey frame round a control or a box, a text field outlined at 3:1; Seating's second line never under 10px; Demo built as an instructor builds a course, names through `roster import`. Notes, "The flat look".
+- **2026-12-15** -- One button: 32px, 13px text, 8px corners, written once for a plain, primary, `.pbtn` and `.pdate` button (DESIGN 47.1; it was 36.5, 34 and 32px). 8px on every control's corner (47.2). "LMS export" a section heading like the others: nothing styled a bare `h3` (47.3). Notes, "One button".
 - **2026-12-15** -- Weight by one rule, every tab (DESIGN 46.3); the track a recess with no border (46.4, his A); Seating's section switch sized to its island (46.6), and every "pick one" checked against the track. Notes, "Weight by one rule".
 - **2026-12-11** -- A table is as tall as its rows, up to the room, and keeps no blank strip for a scrollbar it does not have (DESIGN 46.1). The version letters measured centred (46.2). Notes, "A table its own height".
 - **2026-12-11** -- The top of a printed page (DESIGN 45): two header rows on a skill's first sheet when the paper has an id field, one row everywhere else; the skill header one row, the slug in a block as wide as itself. `\setname`, `\setsect`, `\setsid` read a value, `Blank` or nothing alike; Print names, Print IDs, Write-in IDs and Scan code on the Print tab; `[noqrcode]`, unknown options refused; an older bank theme refused before compiling. FCP's long title in the description's grey (his pick; Red was 3.1:1). Installed into mat-106 and published. Notes, "The top of a printed page".
