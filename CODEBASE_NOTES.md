@@ -24344,6 +24344,83 @@ false, because the zoom between them moved the pointer. Sent and read
 in one batch, it read true. A hover is checked in the same batch as
 the reading.
 
+## Seating, read from across a room (2026-12-15)
+
+DESIGN 48, printit. He asked for six things in Seating after the flat
+look; each was measured on Demo before anything was decided.
+
+**The bar's words.** He asked whether they were under our smallest size
+and lighter than before. They were 11px, and every mode but the chosen
+one 400. But neither had changed for at least five commits, and nor had
+the grey (traced through `git show` of each). What changed was the rest
+of the app: since 47.1 every other button is 13px at 600, so the bar
+became the one small, thin thing on screen. His eye was right about the
+result and the code had not moved. Now 13px and 600 on every mode; the
+short window's 10px went too, and was checked in a 600px window.
+
+**Names.** The first line was already 700; the surname under it was 400
+in the faint grey, which is the line a projector loses. Built first with
+both at 600; he wanted the first name left bold ("I liked it bold like
+it was"), so it is 700 over 600.
+
+**The dots.** 2px high, measured against the button's box. The round
+button was `display: block`, so its icon sat on the baseline of a 24px
+line. `display: grid; place-items: center`.
+
+**The drag.** Measured with a recorder on `pointerup` and the next four
+frames: released with the ghost at (630, 525), the card's first frame was
+(317, 281), the chair it left. `finish` removed the ghost and then
+`flipPeople` read each card's starting place from the card itself, which
+never moves during a drag -- the ghost does. A drag from the unseated
+column had no starting place and the card simply appeared. The ghost's
+box is now read before it goes and handed to `flipPeople` for that one
+person; the displaced person still slides from the chair they leave, and
+a click-then-click move has no ghost and is unchanged. After: first
+frame (630, 525) for A to C, and the ghost's own place for a drag in from
+the column.
+
+**The icons.** Each is drawn on a 24-unit grid with a 1.7 stroke, so
+the line you see depends on the size it is drawn at. Measuring every
+icon found the floppy at 17px: the 22px rule named the top-right and
+bottom-left panels and not the top-left, where Save sits. That one
+missing selector made it both smaller and thinner (1.2px against 1.56).
+Fullscreen measured the same as its neighbours, so the difference was in
+the drawing, seen at three times size: square L's to the very edge of
+the box, where every neighbour has rounded corners and sits inside; and
+the `-` and `+` beside it were typed characters, thinner than an icon's
+line. Fullscreen, its twin, the floppy and its twin are redrawn rounded;
+`-`, `+` and the round button's `+` are icons.
+
+**Verified.** Six tests, each watched failing; 117 interface tests;
+the measurements above by real drags and real clicks on Demo, which was
+left as it was saved (the test table was never saved, and a reload
+dropped it). No console errors.
+
+**A scroll that was not there.** I reported that choosing a mode
+scrolled the window 46px and cut off the top panels, and put it in the
+roadmap. He could not see it. The browser tool scrolls a button into
+view before a click by reference, and the bar is at the window's bottom
+edge; clicked by position, Groups changed mode and the window stayed at
+0. The house rule says a surprising result is the harness until proven
+otherwise, and I did not prove it. What is real: Seating's main area is
+46px taller than the window, which is what let the tool scroll at all.
+
+**After he looked again** (DESIGN 48.7-48.9):
+- The bar's icons 22px, the corners' size; they were 19px with a 1.35px
+  line, sized when the words were 11px. He chose 22 from the two side
+  by side.
+- The first name at most 26px, his ask ("around the size of what a 6-7
+  character name currently is"). Measured with the app's own `nameSize`:
+  six and seven letters land at 20 to 32 by letter width, 26 in the
+  middle; "Lil" took 32. 32 and 29 are off the list.
+- One grey for a control at rest. He saw the bar darker than the
+  sidebar and the `...` menu much brighter. Measured: sidebar 0.855
+  (`--ink-2`); Seating's island buttons and furniture tiles 0.700
+  (`--isle-dim`, the caption grey); the menu's words 0.955 and its icons
+  0.700. All are now `--isle-ink-2`, the dark `--ink-2`, with a test
+  holding the two equal; hover is still full ink. Measured after: 0.855
+  for every one, 0.955 under the pointer.
+
 ## printit's map, as it stood before 2026-11-17
 
 `checkit-printit/CLAUDE.md` was 2,171 lines and loaded into every printit

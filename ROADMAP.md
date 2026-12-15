@@ -45,6 +45,10 @@ References: `DESIGN n.n` is a section of `checkit-printit/DESIGN.md`;
 
 ## Small, known, not urgent
 
+- **Seating's main area is 46px taller than the window** (scrollHeight
+  995 against 949 on Demo, 2026-12-15), so the page can be scrolled
+  that far -- by the browser tool, and likely by a wheel over the
+  sidebar. Choosing a mode does not scroll it (DESIGN 48.10).
 - **`svelte-check` fails** on `Jumbotron.svelte`, which imports a
   `./dropdowns/Bank.svelte` that does not exist. Pre-existing.
 - **Sorting widens the column sorted on**: the rank ("# ↑ 2") takes
@@ -146,6 +150,7 @@ Each is his call, and each was parked for a reason (DESIGN 13.8).
 
 Newest first. Older work is in the notes; search them by date.
 
+- **2026-12-15** -- Seating read from across a room (DESIGN 48): the surname semibold under a bold first name at most 26px, the mode bar 13px at 600 with 22px icons, one grey for a control at rest, the `...` centred, a dropped card sliding from where it was let go, one icon size in every corner and the square icons redrawn. Notes, "Seating, read from across a room".
 - **2026-12-15** -- The flat look (DESIGN 47.8-47.11, his answers): every control a fill (`--surface-3`), no grey frame round a control or a box, a text field outlined at 3:1; Seating's second line never under 10px; Demo built as an instructor builds a course, names through `roster import`. Notes, "The flat look".
 - **2026-12-15** -- One button: 32px, 13px text, 8px corners, written once for a plain, primary, `.pbtn` and `.pdate` button (DESIGN 47.1; it was 36.5, 34 and 32px). 8px on every control's corner (47.2). "LMS export" a section heading like the others: nothing styled a bare `h3` (47.3). Notes, "One button".
 - **2026-12-15** -- Weight by one rule, every tab (DESIGN 46.3); the track a recess with no border (46.4, his A); Seating's section switch sized to its island (46.6), and every "pick one" checked against the track. Notes, "Weight by one rule".
