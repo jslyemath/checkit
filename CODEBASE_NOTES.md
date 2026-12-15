@@ -24098,6 +24098,97 @@ identical too and is unchanged.
 **Not yet checked:** a printed and scanned page, to show the scan
 reader still finds the grid now that it sits on a row of its own.
 
+## A table its own height; the version letters measured (2026-12-11)
+
+DESIGN 46. He asked four things about Demo's Print tab; one was built,
+one needed nothing, two wait for his choice.
+
+**The table's height.** The frame ran to the window's bottom whatever
+it held: 789px around Demo's 458px of rows. `body.tall .scroller` had
+`flex: 1 1 auto` since the Roster's 45 rows put its sideways bar
+1362px below the screen (DESIGN 13). `flex: 0 1 auto` keeps that fix,
+because the frame still shrinks to the room and scrolls, and stops it
+growing past its rows.
+
+**The strip.** 17px down the right of every frame, blank, from
+`scrollbar-gutter: stable`. Its comment said it kept the bars from
+being the overlay kind. Tested rather than believed: with it removed
+and the window shortened until Demo's rows overflowed, the browser drew
+an ordinary 15px bar that took its room. The property only reserves
+the room in advance. Removed, from the full-window tables and Scans'
+matched table. The cost, written into DESIGN 46.1: a table that grows
+past the room loses 15px of width when the bar arrives.
+
+**Verified** on Demo by clicking, not by reading styles: 820 collapsed
+took the frame from 460px to 320px; a 480px-tall window stopped it at
+the footer with a working bar; Roster and Progress end at their rows.
+`Scratch 48` is not in `~/CheckItPrintIt/courses` any more, so the
+window was shortened instead. The new test's two checks were each
+watched failing with the old rule put back.
+
+**The version letters.** He asked whether A and B sit in the middle of
+their boxes. Copies of the box, the chips, the tiles and the track's
+segments were laid out six times larger with a line through each
+box's middle: every letter's middle is within a fifth of a pixel of
+it, and the box is 4px from the row's top and 4px from its rule.
+Nothing changed. (The row's tick sits 1px low; not asked about.)
+
+**Weight and the track** are in DESIGN 46.3 and 46.4, with what six
+component libraries' source does with a segmented control (Ant Design,
+shadcn/ui, Mantine, Radix Themes, Primer, Chakra, downloaded and read
+for this). Two findings stand whichever way he goes: the table's chips
+are 700 where the tiles they copy are 600, and Per page sits 4px under
+its heading where every other section has 8px.
+
+## Weight by one rule; the track a recess; Seating's section switch (2026-12-15)
+
+DESIGN 46.3, 46.4 and 46.6. He took the recommended weight rule and
+option A for the track, and asked about Seating's section switch,
+"messed up for a while", guessing a different parent, and for any other
+choice control outside the one umbrella.
+
+**Seating's switch was the right control in the wrong frame.** It is
+the track (`makeTrack`) already. Measured against the other islands:
+a second border 5px inside the island's, the corners 12px and 8px and
+not parallel; the track's recess pointed at the island's own colour, so
+only its border showed; the island 44px tall beside two at 46px; the
+chosen section 26px with 5px corners, 9px in, where every island's
+chosen button is 34px, 8px corners, 6px in. The track now has three
+settings (`--track-r`, `--track-pad`, `--track-seg`); Seating sets them
+to the island's button, and `tight` is the 22px size by the same means,
+so no size draws its own rules.
+
+**The inventory** of every "pick one" is in DESIGN 46.6. Every
+`role="radio"` in the app comes from `makeTrack`; the email card's tabs
+are separate by his earlier choice; the mode rail is navigation; the
+swatches are palettes. Nothing else needed moving.
+
+**A bare zero in calc.** The island's `--track-pad: 0` made the chosen
+section's corners square. The segment's corner is `calc(var(--track-r)
+- var(--track-pad))`, and `calc(8px - 0)` is invalid (a unitless 0 is a
+number, not a length), so the declaration was dropped at computed-value
+time and the corner fell back to 0. Found by measuring the corner, not
+by the test, which had checked the declared text; the test now requires
+`0px` and failed on `0`.
+
+**Weight, swept twice.** Every visible button, dropdown and box on
+every tab of Demo, with its computed weight, before and after. Before:
+400, 500, 600 and 700 on the Print tab alone, and buttons 400 on Update
+form and Settings but 600 on Print, because the base `button` rule set
+no weight. After: one rule (DESIGN 46.3's table). The second sweep
+found `button.act` still 400 -- `font: inherit` resets the weight, which
+is also why the list-like buttons need no exception -- and it was fixed.
+Seating's room drawing keeps its own type as a picture.
+
+**The track.** No border, a 3px recess, the chosen segment's corner 5.
+Scans' undecided rows outlined the track's border in amber; with no
+border, the amber is an inset shadow the same width. Per page sits 8px
+under its heading, as every section does; it was 4px, with no reason
+recorded.
+
+**Found, not changed**: the base button's corners are 6px; everything
+else pressed is 8px (26.10). A roadmap row.
+
 ## printit's map, as it stood before 2026-11-17
 
 `checkit-printit/CLAUDE.md` was 2,171 lines and loaded into every printit
