@@ -335,6 +335,10 @@ def _references_with_sections(template):
     an XML parser that would otherwise choke on it. Plain references inside a
     comment are still skipped, since the stylesheets discard the comment and
     nothing there can render.
+
+    Each section travels as `(sigil, name)`: `#` draws its body when its value
+    is truthy, `^` when it is not, so which one it is decides whether a field
+    inside can render at all.
     """
     commented = [(m.start(), m.end()) for m in _XML_COMMENT.finditer(template)]
 
@@ -345,14 +349,15 @@ def _references_with_sections(template):
     for match in _MUSTACHE.finditer(template):
         sigil, name = match.group(1), match.group(2)
         if sigil in ("#", "^"):
-            stack.append(name)
+            stack.append((sigil, name))
         elif sigil == "/":
-            if stack and stack[-1] == name:
+            names = [n for _, n in stack]
+            if names and names[-1] == name:
                 stack.pop()
-            elif name in stack:                            # pragma: no cover
+            elif name in names:                            # pragma: no cover
                 # Crossed tags. Unwind to the one that closed rather than
                 # leaving the stack wrong for everything after.
-                while stack and stack.pop() != name:
+                while stack and stack.pop()[1] != name:
                     pass
         elif name != "__seed__" and not inside_comment(match.start()):
             references.append((name, tuple(stack)))
@@ -360,19 +365,26 @@ def _references_with_sections(template):
 
 
 def _visible_contexts(data, sections):
-    """Every dict a name could resolve against inside `sections`, for lookup.
+    """Every dict a name could resolve against inside `sections`, for lookup,
+    or None when one of the sections does not draw its body for this data.
 
     Deliberately generous: a list section offers each of its items, and outer
     contexts stay in scope. This check exists to catch a name that is nowhere at
     all, so anything short of certain absence should not be reported.
+
+    A body that is not drawn cannot render a field as nothing: an empty
+    `{{#rows}}` draws no rows, an absent `{{#opt}}` is false. Every field in
+    such a loop was reported for each version whose list was empty.
     """
     contexts = [data]
-    for section in sections:
+    for sigil, section in sections:
         value = None
         for frame in reversed(contexts):
             if isinstance(frame, dict) and section in frame:
                 value = frame[section]
                 break
+        if bool(value) != (sigil == "#"):
+            return None
         if isinstance(value, dict):
             contexts.append(value)
         elif isinstance(value, list):
@@ -404,6 +416,8 @@ def template_fields_without_data(bank, seeds=None):
         for exercise in outcome.exercises()[:seeds]:
             for name, sections in referenced:
                 contexts = _visible_contexts(exercise.data, sections)
+                if contexts is None:
+                    continue
                 if not any(isinstance(c, dict) and name in c for c in contexts):
                     hits[(outcome.slug, name)] += 1
     for (slug, name), count in sorted(hits.items()):

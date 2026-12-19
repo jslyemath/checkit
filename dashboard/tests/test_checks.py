@@ -270,6 +270,36 @@ class TemplateFieldsWithoutData(unittest.TestCase):
                 {"title": "Lines", "line": {"slope": 3}}),
             [])
 
+    # -- a section that does not render hides nothing ------------------------
+    #
+    # A version whose list was empty had every field of the loop reported
+    # missing, though Mustache never draws the loop's body for it. F5-E
+    # avoided the loop for that reason.
+
+    def test_an_empty_list_draws_nothing_so_misses_nothing(self):
+        self.assertEqual(
+            self.check("<!-- {{#rows}} --><p>{{left}}</p><!-- {{/rows}} -->",
+                       {"rows": []}),
+            [])
+
+    def test_a_section_never_set_draws_nothing(self):
+        self.assertEqual(
+            self.check("<!-- {{#opt}} --><p>{{detail}}</p><!-- {{/opt}} -->", {}),
+            [])
+
+    def test_an_inverted_section_draws_when_its_value_is_empty(self):
+        """`{{^rows}}` is the "none" branch: it renders exactly when the
+        list is empty, so a field in it that is nowhere is still found."""
+        found = self.check(
+            "<!-- {{^rows}} --><p>{{none_text}}</p><!-- {{/rows}} -->",
+            {"rows": []})
+        self.assertEqual(len(found), 1)
+        self.assertIn("none_text", found[0].detail)
+        self.assertEqual(
+            self.check("<!-- {{^rows}} --><p>{{none_text}}</p><!-- {{/rows}} -->",
+                       {"rows": [{"a": 1}]}),
+            [])
+
     def test_a_field_after_a_section_closes_is_top_level_again(self):
         """A stack that never pops would hide real findings after the section."""
         found = self.check(

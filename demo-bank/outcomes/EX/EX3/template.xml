@@ -4,18 +4,18 @@
         <p>
 <url href="https://checkit.clontz.org">It's a URL!</url>
         </p>
-        <ul>
-            <li>
+        <list>
+            <item>
                 <p>
 Here's a short bare URL <url href="https://checkit.clontz.org/"/>.
                 </p>
-            </li>
-            <li>
+            </item>
+            <item>
                 <p>
 And a long bare URL <url href="https://checkit.clontz.org/#long-extra-string-at-end"/>.
                 </p>
-            </li>
-        </ul>
+            </item>
+        </list>
         <p>
 This example has tasks and subtasks.
         </p>

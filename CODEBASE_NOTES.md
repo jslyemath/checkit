@@ -24421,6 +24421,105 @@ otherwise, and I did not prove it. What is real: Seating's main area is
   holding the two equal; hover is still full ink. Measured after: 0.855
   for every one, 0.955 under the pointer.
 
+## His answers on the roadmap, and five small fixes (2026-12-15)
+
+He went through the roadmap item by item. What he settled:
+
+- **15**, the mail glyph: right. Emailing students is done.
+- **10**: a page with no footer code goes where a blank page or an
+  unreadable code already goes, "It doesn't need anything else."
+- **11**: the item meant where the passes each skill needs are stored,
+  which is `[passing]` in `course.toml`, as built. He read it as the
+  scan's own thresholds (a mark, a blank, a readable code) and said
+  those belong to the app; they are, as constants in `scans.py` and
+  `digits.py`. Made adjustable some day, they would be a printit
+  preference, not a course's. Both readings are settled.
+- **19**, pills in the send panel: yes. Built, DESIGN 49.
+- **5** waits on a redesign of the Settings tab; he is unhappy with a
+  few tabs (roadmap 31).
+- New: **29**, one row height for every table, and the delist and email
+  buttons on Prior assessments (14px glyphs) big enough to hit. **30**,
+  tidying the home folder, given its own number.
+
+Asked to explain 20, 8, 6, 12, 13 and 2, which stay open until he has
+read the explanations.
+
+### The send panel's pills (DESIGN 49)
+
+The send panel's "This email" is now Settings' `.mailcard`: the pills
+from the same `fieldChips`, fed by the `/api/email/template` the panel
+already fetched. Settings' `insertField` held the cursor logic (after a
+tag the cursor is inside, not splitting it); it is now `insertTag(input,
+tag)`, used by both, and each caller does its own follow-up. Writing a
+tag fires no input event, so the send panel redraws what arrives itself.
+
+Operated on Demo by clicking: Last name into Subject at the cursor, "As
+it arrives" redrawn ("your resultsAlder"); the Date pill's arrow opened
+the formats under it, Short wrote `{{assmt_date:short}}` and arrived as
+"10/26"; in a fresh panel a pill wrote into Body; Settings' own card
+still writes into Body and raises the save bar. No console errors. A
+test holds the layout and one copy of the cursor logic, watched failing
+first.
+
+One trap on the way: the page's coordinates are CSS pixels and the
+browser tool's screenshot is scaled by about 1.45, so clicking where a
+script said a pill was missed it. Take a screenshot and click from it.
+
+### Five small fixes
+
+**Seating's page was 46px taller than the window.** `sizeSeating`
+stopped the room 14px above the window's bottom, and the page's own
+60px of bottom padding sat under it: -14 + 60 = 46, which is what the
+browser tool scrolled in 48.10. The gap is now one number: the page's
+bottom padding is 14px while Seating shows (`main:has(...)` in
+`seating.css`), and `sizeSeating` reads it. Measured on Demo: 949
+against 949, the room still 14px off the bottom, other tabs still 60px.
+
+**`drop_columns` padded a line above the header.** When the import copy
+is cut to the columns being imported, a title line above the header was
+cut like a row, "Title,,". It now takes `header_line` and copies every
+line above it as written, as the copy is when nothing is cut. The
+end-to-end test of the app's write had a comment excusing the padding;
+it now asserts the title line comes through whole. Both tests watched
+failing: the unit test with the comparison neutered, the end-to-end one
+with the caller not passing the header line.
+
+**`checkit check` reported fields inside a section that does not draw.**
+It already followed sections, but an empty `{{#rows}}` still had every
+field inside it reported for each version whose list was empty, though
+Mustache draws no rows. The section stack now carries its sigil: a `#`
+section draws when its value is truthy, `^` when it is not, and a field
+inside a section that does not draw is skipped. Three tests (an empty
+list, a section never set, an inverted section both ways), failing
+before. MAT 106 still has no findings; the demo bank has none either.
+
+**EX3 used HTML's `<ul><li>`**, which no stylesheet draws; SpaTeXt's is
+`<list><item>`. Changed in `demo-bank`. Before, `checkit check` on the
+demo bank failed with `[dropped] EX3: <ul> inside <intro>` (x1000);
+after, no findings. **The published demo site is not rebuilt**:
+`build_docs.py` re-rolls every demo exercise and replaces `docs/demo`
+whole, which is more than this asks; the list reaches the site at the
+next rebuild.
+
+**`svelte-check` failed** on `Jumbotron.svelte`, which imported a
+dropdown that no longer exists. Nothing imports `Jumbotron` itself:
+upstream's dead page. Deleted; `svelte-check` went from 1 error to 0.
+
+### Left on the small list, and why
+
+- **Sorting widens a column**: the mark can keep its room on every
+  heading, widening every sortable column for good, or sit over its
+  neighbour. A look for him to pick.
+- **A paper saved as absent is not offered when a sheet is matched by
+  hand**: offering it means a hand match undoes a saved absence, which
+  is the record changing; that wants a decision first.
+- **A second sheet prints a grading box**: only FCP starts one, and it
+  sets the style. Nothing is wrong today.
+- **One pseudonym is also a Demo student's name**: the fix changes how
+  `_invent` chooses, and mending the existing case means re-inventing a
+  pseudonym in a real vault. Not done without asking.
+- **Version letters sharing an exercise**, **D4's stock problem**: his.
+
 ## printit's map, as it stood before 2026-11-17
 
 `checkit-printit/CLAUDE.md` was 2,171 lines and loaded into every printit

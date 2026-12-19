@@ -14,25 +14,23 @@ References: `DESIGN n.n` is a section of `checkit-printit/DESIGN.md`;
 | | what | repo | where written up | blocked on |
 |---|---|---|---|---|
 | 1 | **One real gradebook round-trip.** The export is built, rewritten against his own `apply_to_brightspace.py`, audited against the record, and byte-identical to the old CLI path on his 11-13 exports. What it has never had is an upload and a re-download to compare | printit | DESIGN 14.6, 18 | him, at the next grading |
-| 2 | **A second, independent plan** for the export, as his script has. `verify_export` and the audit catch a stray or unbacked write, not a wrong plan written faithfully | printit | DESIGN 18 | nothing; only worth it if the export ever runs unattended |
+| 2 | **A second way of working out the export.** His `apply_to_brightspace.py` worked out every mark two separate ways and refused if they disagreed. printit works it out once, then checks that the file it wrote matches that plan (`verify_export`, `changed_lines`) and that every cell agrees with the record (`audit_export`). A second, independent calculation would catch only a mistake both of those miss. My view (2026-12-15): not needed while he looks over each export before uploading; worth it only if the export ever runs unattended | printit | DESIGN 18 | **his call**: keep or drop |
 | 3 | **Read marks in, one way**, to seed a record from an existing gradebook | printit | DESIGN 18 | a decision: what a mark with no printed paper behind it looks like on Progress |
-| 15 | **Email students their results and pages** from Prior assessments. Built 2026-11-19 and committed 2026-11-20; the first live send, on `Demo` the same day, reached both inboxes. Tested end to end, from a scanned stack to each email, since 2026-12-01; that found two ways an email lost pages, both fixed. Left: his eye on the mail glyph (the borrowed test form he trashed 2026-12-01) | printit | DESIGN 21; notes, "Emailing students their papers" and "Scanned to emailed, in one test" | **him** |
-| 19 | **Pills in the send panel too?** The email card is built as he picked it (see Done, 2026-12-11). `fieldChips` takes a host, so the send panel's template boxes could have the same pills; he has not said whether they should | printit | DESIGN 35.5 | **his call** |
-| 20 | **A title and date already used.** Built 2026-12-02 as he described it: Build PDF goes to the outlined look as soon as the title and date name a run; not graded, it asks before replacing; graded, it is a blocker that points at the title. "Graded" is now one rule (flagged or marked) for build, discard and the tab; the result card scrolls into view. Left: his look, on his own window after a restart | printit | DESIGN 36; notes, "A title and date already used" | **his eye** |
-| 5 | **The Settings tab's boilerplate editor.** A form can be created or attached from the app; editing its fixed text cannot | printit | DESIGN 12.6 (stage 8h) | nothing |
-| 6 | **Make the four renderers agree.** The student page (Svelte) and `html.xsl` / `latex.xsl` / `pretext.xsl` differ on: a knowl with both content and parts; several outtros (print keeps the first); an element inside `<m>` (the stylesheets keep the first text only); `<em>` in a title. Proposed ruling: show everything, everywhere. Touches upstream code and what students see, and the student page has no JS tests, so it is checked in a browser. `checkit check` now reports every case (`dropped`, `nested-in-m`); mat-106 hits none | platform | notes, "The renderer check" | **his ruling on each case** |
+| 20 | **A title and date already used: his look.** Built 2026-12-02. When Print job's title and date match an assessment already on Prior assessments, Build PDF becomes the grey outlined button. To check on Demo: title **Checkpoint B**, date **Nov 2** -- outlined, and a click asks "Replace Checkpoint B...?" with when it was built and how many papers it holds; title **Checkpoint A**, date **Oct 26**, which is graded -- Build does not run, and the list under it says to change the title or the date. If both behave so, close it | printit | DESIGN 36; notes, "A title and date already used" | **his eye** |
+| 5 | **The Settings tab's boilerplate editor.** A form can be created or attached from the app; editing its fixed text cannot | printit | DESIGN 12.6 (stage 8h) | **31**, the redesign of that tab (his word, 2026-12-15) |
 | 7 | **A corpus of real, masked crops** for the scan thresholds, so a change to one is checked against every stack so far rather than the latest | printit | notes, "The whole codebase, read by a different model" | masked crops from a second stack |
-| 8 | **The re-scan glyph.** The chip reuses the `record` glyph; a circular arrow of its own needs the measured harness (r >= 5.8 was solved at 21px; a chip draws at 18) | printit | -- | his eye |
+| 8 | **The re-scan glyph.** When a paper already graded comes back through Scans, it is marked twice: a "re-scanned" chip on that job's card, and a small icon beside the assessment's name in that paper's row. Both borrow the Prior assessments tab's own icon, `record` (a page with a circular arrow). The question: should it have one of its own, a circular arrow alone? Drawing one needs the measured harness (r >= 5.8 was solved at 21px; a chip draws at 18). Demo has no re-scanned paper to show | printit | -- | his eye |
 | 28 | **The id grid on a printed and scanned page.** Since DESIGN 45 the grid is on a row of its own in the body, not beside the name's underline. `scans.id_grid` should still find it (crops are relative to the mark), and the tests that cut it from the PDF pass; a real page through a real scanner has not been tried | printit | DESIGN 45.7; notes, "The top of a printed page" | **him, at a printer**: print a spare from Demo, write an id, scan it back in |
+| 29 | **One row height for every table, and controls in a row big enough to hit.** His words, 2026-12-15, looking at Prior assessments: "we really need to take a look at the table row sizes, and standardizing them across the app"; "those buttons for delisting and emailing are way too tiny" (measured on Demo: a 20px button holding a 13px glyph, in a 35px row). Measure every table's rows and the controls in them first, then a DESIGN section | printit | -- | nothing |
+| 30 | **Tidy the home folder** (his ask, 2026-12-02). Nothing is mixed between courses; three things confuse: (a) builds land in `~/CheckItPrintIt/<course>/<run>/` while the course itself is `~/CheckItPrintIt/courses/<course>/`, two folders named after each course; (b) `~/CheckItPrintIt/jobs/` holds the job folders built before DESIGN 27 (24 on 2026-12-02), read by `printjob.find_job` and `course.newest_job`, never written; (c) the shared `email.toml` left behind by DESIGN 34, read only as a starting point. Every move touches his real files and paths the record holds, so each needs a DESIGN section and a dry run first, and nothing with marks behind it is moved without its record following | printit | notes, "One email template per course" | nothing |
+| 12 | **The footer code names its course, not its format.** His direction, 2026-12-18: the code's leading `C1` is a format tag, and reworking the code's layout mid-semester should never be needed. Instead a course carries the version of printit that made its codes, so Scans knows how to read them, with older layouts kept as a legacy translation in the app; the leading slots name the course or bank the paper came from. Open for the DESIGN section: how a course is named in two or three characters, how the payload stays within 9mm at level M (at most 12 characters today), and how papers already printed with `C1-` keep reading | printit | DESIGN 14.10, 14.12 | a DESIGN section, with him |
+| 31 | **Redesign the tabs he is unhappy with.** His words, 2026-12-15: "I am unhappy with the state of a few tabs." Settings is one (5 waits on it); which others is his to name | printit | -- | **him**: which tabs |
 
 ## Decisions that are his
 
 | | question | where written up |
 |---|---|---|
-| 10 | **Can Scans place a page with no footer code?** Every paper printed before the codes shipped is one | DESIGN 14.8 |
-| 11 | **Where do the thresholds live?** The code reads `[passing]` in `course.toml` today, so this may already be settled -- confirm rather than re-decide | DESIGN 14.8 |
-| 12 | **Does a run number need its course?** Unique within a course today, and Scans is course-scoped | DESIGN 14.12 |
-| 13 | **What does a hand-authored bank's `bank.xml` look like?** Waits on MAT 206's rebuild, which is not scheduled | DESIGN 11.4 |
+| 13 | **What a hand-written bank's skill list looks like.** MAT 206 may be rebuilt with exercises written by hand rather than generated. printit keeps a bank's `Skill Descriptions.tex` in step with its `bank.xml`; the question is whether a hand-written bank's `bank.xml` needs a different shape. Nothing to decide until that rebuild starts, and it belongs with that work | DESIGN 11.4 |
 
 ## Never run, so not known to work
 
@@ -45,16 +43,13 @@ References: `DESIGN n.n` is a section of `checkit-printit/DESIGN.md`;
 
 ## Small, known, not urgent
 
-- **Seating's main area is 46px taller than the window** (scrollHeight
-  995 against 949 on Demo, 2026-12-15), so the page can be scrolled
-  that far -- by the browser tool, and likely by a wheel over the
-  sidebar. Choosing a mode does not scroll it (DESIGN 48.10).
-- **`svelte-check` fails** on `Jumbotron.svelte`, which imports a
-  `./dropdowns/Bank.svelte` that does not exist. Pre-existing.
 - **Sorting widens the column sorted on**: the rank ("# ↑ 2") takes
   room, so the columns to its right move under the pointer (Print's Sec
   moved 11px on 2026-11-28). The reset no longer does (notes, "The
-  roadmap, worked through").
+  roadmap, worked through"). Not a plain fix: the room can be kept for
+  the mark on every heading, which widens every sortable column for
+  good (Progress has one per skill), or the mark can sit over the
+  padding and its neighbour. His look to pick (2026-12-15).
 - **Version letters can share an exercise.** `choose_seeds` keeps a
   skill's letters on different seeds, and in mat-106 many seeds hold the
   same exercise: printable seeds against distinct exercises, D1-E 600 to
@@ -73,7 +68,9 @@ References: `DESIGN n.n` is a section of `checkit-printit/DESIGN.md`;
   when the stack is read again: a settled paper is not asked about, and
   the match offers only papers in the table. Mark it on Progress, or
   match the sheet before saving the absence (notes, "Matched by hand,
-  kept on a re-read and undoable").
+  kept on a re-read and undoable"). Not a plain fix: offering it means a
+  hand match would undo a saved absence, which changes the record. His
+  decision first (2026-12-15).
 - **A page that overflows onto a second sheet prints a grading box
   there** unless its template sets `\thispagestyle{skillcontinued}`, and
   Scans then suggests "Not yet" for that sheet. Only FCP starts a second
@@ -86,28 +83,8 @@ References: `DESIGN n.n` is a section of `checkit-printit/DESIGN.md`;
   second time and `vault unmask -c "MAT 106"` gives back a Demo
   pseudonym in that spot (counted 2026-11-29). Nothing real shows; one
   name unmasks wrongly. Fix in `_invent`'s choice, across vaults (notes,
-  "A seat invented a second student").
-- **Tidy the home folder** (his ask, 2026-12-02; found auditing what
-  is shared between courses, notes, "One email template per course").
-  Nothing is mixed between courses; three things confuse:
-  (a) builds land in `~/CheckItPrintIt/<course>/<run>/` while the
-  course itself is `~/CheckItPrintIt/courses/<course>/`, two folders
-  named after each course; (b) `~/CheckItPrintIt/jobs/` holds the job
-  folders built before DESIGN 27 (24 on 2026-12-02), read by
-  `printjob.find_job` and `course.newest_job`, never written; (c) the
-  shared `email.toml` left behind by DESIGN 34, read only as a starting
-  point. Every move touches his real files and paths the record holds,
-  so each needs a DESIGN section and a dry run first, and nothing with
-  marks behind it is moved without its record following.
-- **`drop_columns` pads a line above the header** with empty cells when a
-  file with a preamble is trimmed for import. Nothing reads that line.
-- **`checkit check` reads a field inside a `{{#list}}` section as a
-  top-level one**, so a template looping over a list of objects fails
-  `missing-data` for every version whose list is empty. F5-E avoids the
-  loop; the check should follow sections the way Mustache does.
-- **The demo bank's EX3 puts an HTML `<ul>` in an intro**, which all three
-  stylesheets drop. Upstream's example; `checkit check` reports it.
-
+  "A seat invented a second student"). Mending the existing case means
+  re-inventing one pseudonym in MAT 106's real vault: ask him first.
 ## Waiting on the world, not on work
 
 - **Nobody but its author has driven the Scans tab.** The save path, the
@@ -144,12 +121,28 @@ Each is his call, and each was parked for a reason (DESIGN 13.8).
 
 ## Stretch
 
+- **(6) Make the four renderers agree** -- put here, the most distant
+  part of the list, by him on 2026-12-18. Each exercise is written once,
+  in SpaTeXt, and four separate programs turn it into what people see:
+  the student page (Svelte), the instructor view (`html.xsl`), print
+  (`latex.xsl`) and the LMS export (`pretext.xsl`). On four rarely used
+  constructions they disagree: a hint (a knowl) with both text and
+  sub-parts; several closing notes (outtros -- print keeps the first);
+  formatting inside maths (an element in `<m>` -- the stylesheets keep
+  the first text only); italics (`<em>`) in a title. Proposed ruling:
+  show everything, everywhere. MAT 106 uses none of them, and `checkit
+  check` reports any exercise that does (`dropped`, `nested-in-m`), so no
+  student sees a difference today. Touches upstream code and what
+  students see; the student page has no JS tests, so it is checked in a
+  browser (notes, "The renderer check").
 - Drive folders and student emails. Explicitly last.
 
 ## Done
 
 Newest first. Older work is in the notes; search them by date.
 
+- **2026-12-15** -- The send panel has the email card's pills (DESIGN 49, his yes to 19): Settings' `fieldChips` beside Subject and Body, one `insertTag` for both cards. Five small fixes: Seating's page ends at the window's edge (DESIGN 48.12); `drop_columns` copies a line above the header as written; `checkit check` skips a field in a section that does not draw; EX3 uses SpaTeXt's list; the dead `Jumbotron.svelte` is gone, so `svelte-check` passes. His answers: a page with no code goes to the blank or unreadable pile and needs nothing else (10); the scan's thresholds are the app's, the passes each skill needs the course's (11). Notes, "His answers on the roadmap, and five small fixes".
+- **2026-12-15** -- his look: the mail glyph on Prior assessments is right (15). Emailing students is done end to end.
 - **2026-12-15** -- Seating read from across a room (DESIGN 48): the surname semibold under a bold first name at most 26px, the mode bar 13px at 600 with 22px icons, one grey for a control at rest, the `...` centred, a dropped card sliding from where it was let go, one icon size in every corner and the square icons redrawn. Notes, "Seating, read from across a room".
 - **2026-12-15** -- The flat look (DESIGN 47.8-47.11, his answers): every control a fill (`--surface-3`), no grey frame round a control or a box, a text field outlined at 3:1; Seating's second line never under 10px; Demo built as an instructor builds a course, names through `roster import`. Notes, "The flat look".
 - **2026-12-15** -- One button: 32px, 13px text, 8px corners, written once for a plain, primary, `.pbtn` and `.pdate` button (DESIGN 47.1; it was 36.5, 34 and 32px). 8px on every control's corner (47.2). "LMS export" a section heading like the others: nothing styled a bare `h3` (47.3). Notes, "One button".
